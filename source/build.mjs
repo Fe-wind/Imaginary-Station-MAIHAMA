@@ -30,5 +30,6 @@ for(const p of sources){
 const js=out.join('\n').replace(/<\/script/gi,'<\\/script');
 const css=await read('style.css');
 const html=(await read('index.html')).replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+css+'</style>').replace('<script type="module" src="src/app.js"></script>',()=>'<script>\n'+js+'\n</script>');
-await writeFile('舞浜駅3D_オフライン.html',html);
+const notices = (await Promise.all(['LICENSE','vendor/THREE-LICENSE.txt'].map(read))).join('\n\n');
+await writeFile(new URL('../南舞浜駅3D.html', import.meta.url), html.replace(/<!doctype html>/i, tag => tag + '\n<!--\n' + notices + '\n-->'));
 for(const block of out)new Function(block);
