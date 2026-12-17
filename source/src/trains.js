@@ -367,11 +367,24 @@ function saloonBay(w,s,sid,z0,z1,endSeat,cab){
   // A dedicated, narrow cab door replaces the end pair of seats.
   if(cab){
     const zc=z+cab*.03;
-    box('steel',0xc0c8cb,sid*1.418,1.071,zc,.09,2.117,len);
-    side('trim',ink,sid*1.466,.116,zc,1.912,.743);
-    side('steel',steel,sid*1.468,.139,zc,1.867,.706);
-    side('trim',0x14212b,sid*1.471,1.01,zc,.826,.522);
-    side('trim',0x3c515f,sid*1.473,1.043,zc,.752,.462);
+    // Both crew doors have real apertures instead of painted dark rectangles.
+    const W=s.red?.49:.46,H=s.red?.77:.72,Y=1.415;
+    const wall=(y0,y1,zlo,zhi)=>{
+      if(zhi>zlo)box('steel',0xc0c8cb,sid*1.418,(y0+y1)/2,
+        (zlo+zhi)/2,.09,y1-y0,zhi-zlo);
+    };
+    const left=zc-W/2,right=zc+W/2,bottom=Y-H/2,top=Y+H/2;
+    wall(.014,bottom,z0,z1);wall(top,2.129,z0,z1);
+    wall(bottom,top,z0,left);wall(bottom,top,right,z1);
+    for(const sign of SIGNS){
+      side('trim',ink,sid*1.466,.116,zc+sign*.371,1.912,.014);
+    }
+    for(const y of [.116,2.014])side('trim',ink,sid*1.466,y,zc,.014,.743);
+    for(const sign of SIGNS){
+      side('trim',rubber,sid*1.474,bottom,zc+sign*(W-.032)/2,H,.032);
+      side('trim',rubber,sid*1.474,Y+sign*(H-.032)/2-.016,zc,.032,W);
+    }
+    side('glass',0x3b647b,sid*1.47,bottom+.022,zc,H-.044,W-.044);
     side('print',white,sid*1.475,.813,zc,.104,.36,'crew');
     box('trim',bright,sid*1.483,.96,zc+cab*.311,.029,.151,.022);
     belt(w,s,sid,1.474,zc,len);

@@ -12,7 +12,7 @@
 
 ## バージョン
 
-現行版：**v0.1.0**。変更内容は[更新履歴](source/CHANGELOG.md)、旧版のHTMLは[ファイルの履歴](https://github.com/Fe-wind/Imaginary-Station-MAIHAMA/commits/main/南舞浜駅3D.html)から確認できます。
+現行版：**v0.1.1**。変更内容は[更新履歴](source/CHANGELOG.md)、旧版のHTMLは[ファイルの履歴](https://github.com/Fe-wind/Imaginary-Station-MAIHAMA/commits/main/南舞浜駅3D.html)から確認できます。
 
 ## 操作
 

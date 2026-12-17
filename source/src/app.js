@@ -236,6 +236,14 @@ $('photo').onclick=()=>{
   },'image/png');
  }catch{message('画像を書き出せませんでした');}
 };
+let clearTrainGlass=false;
+$('clearTrainGlass').onclick=()=>{
+ clearTrainGlass=!clearTrainGlass;
+ light.setClearTrainGlass(clearTrainGlass);
+ $('clearTrainGlass').setAttribute('aria-pressed',String(clearTrainGlass));
+ $('clearTrainGlass').textContent=clearTrainGlass?'窓：反射なし（高透過）':'窓：リアルタイム反射';
+ dirty=true;
+};
 $('quality').onclick=()=>{low=!low;quality();};
 $('bob').onclick=()=>{bob=!bob;$('bob').setAttribute('aria-pressed',String(bob));dirty=true;};
 $('bob').setAttribute('aria-pressed',String(bob));
@@ -399,8 +407,9 @@ function render(dt,advance,elapsed=dt){
  rideUI();
  $('dot').style.left=clamp(((shot?.p[2]??pos.z)+146)/292*100,0,100)+'%';
  light?.update?.(cam,!paused&&active);
- renderer.toneMappingExposure*=1-.26*(tunnel.update(ride,cam.position.z)||0);
- if((dirty||moved||motion>.008||active&&(!paused||ride&&ride.phase!=='arrived'))){renderer.render(scene,cam);dirty=false;frames++;}
+ const tunnelMix=tunnel.update(ride,cam.position.z)||0;
+ renderer.toneMappingExposure*=1-.26*tunnelMix;
+ if((dirty||moved||motion>.008||active&&(!paused||ride&&ride.phase!=='arrived'))){light?.updateTrainReflections?.(cam,performance.now(),tunnelMix);renderer.render(scene,cam);dirty=false;frames++;}
 }
 function loop(now){const elapsed=Math.max(0,(now-last)*.001);const dt=Math.min(elapsed,.055);last=now;if(now-stamp>800){fps=frames*1000/(now-stamp);frames=0;stamp=now;}if(!document.hidden)render(dt,true,elapsed);requestAnimationFrame(loop);}
 window.maihama={

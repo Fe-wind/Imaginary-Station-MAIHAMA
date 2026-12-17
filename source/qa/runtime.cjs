@@ -18,6 +18,10 @@ js=js.replace('new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:\'
 vm.runInNewContext(js,box,{timeout:30000});
 const ui=id=>get(id).onclick(), k=(type,code)=>(keyboard[type]??[]).forEach(f=>f({key:code,code,repeat:false,preventDefault(){}})), run=(n=1,ms=54)=>{for(let i=0;i<n;i++){now+=ms;raf(now);}}, down=code=>k('keydown',code),up=code=>k('keyup',code), tap=c=>{down(c);up(c);}, app=box.maihama;
 tap('KeyP');assert.equal(get('panel').hidden,false);
+ui('clearTrainGlass');assert.equal(get('clearTrainGlass').attrs['aria-pressed'],'true');
+assert.match(get('clearTrainGlass').textContent,/反射なし/);
+ui('clearTrainGlass');assert.equal(get('clearTrainGlass').attrs['aria-pressed'],'false');
+
 tap('KeyP');assert.equal(get('panel').hidden,true);
 ui('start');assert.equal(app.rideState().service,'express');assert.match(app.statuses()[1],/京葉線.*東京/);assert.match(app.statuses()[0],/武蔵野線/);
 let p=app.position();down('KeyW');run();up('KeyW');let step=app.position();

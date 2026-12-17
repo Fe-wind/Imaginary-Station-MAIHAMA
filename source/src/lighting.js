@@ -184,7 +184,8 @@ function shadeUnderRoof(scene) {
     mat.customProgramCacheKey = () => key + ':maihamaRoof';
     mat.onBeforeCompile = function (shader, renderer) {
       previous.call(this, shader, renderer);
-      shader.fragmentShader = shader.fragmentShader.replace('#include <aomap_fragment>', /* glsl */ `
+      shader.uniforms.clearTrainGlass = clear;
+    shader.fragmentShader = 'uniform float clearTrainGlass;\n' + shader.fragmentShader.replace('#include <aomap_fragment>', /* glsl */ `
         #include <aomap_fragment>
         // Sky fraction hidden by the roof, approximated as an infinite strip
         // in cross-section, fading out at both ends of the platform.
@@ -213,7 +214,7 @@ function shadeUnderRoof(scene) {
 }
 
 
-function reflectedGlass(material) {
+function reflectedGlass(material, clear) {
   // Transparent alpha blending also dims the reflected radiance. Compensate
   // for that, reduce the opaque paint-like diffuse term, and strengthen the
   // Fresnel effect at grazing angles without a separate transmission pass.
@@ -226,6 +227,11 @@ function reflectedGlass(material) {
       reflectedLight.indirectDiffuse *= .32;
       reflectedLight.indirectSpecular *= mix(2.6, .80, grazingGlass);
       diffuseColor.a = mix(diffuseColor.a, .98, grazingGlass);
+      if (clearTrainGlass > .5) {
+        reflectedLight.directSpecular = vec3(0.);
+        reflectedLight.indirectSpecular = vec3(0.);
+        diffuseColor.a = .055;
+      }
     `);
   };
 }
@@ -309,10 +315,18 @@ export function buildLighting(THREE, scene, renderer) {
   }
   scene.add(sky);
 
-  // Re-use one pair of high-resolution station captures. The direct light,
-  // hemispherical fill, sky and fog are live. The broad reflected component
-  // is metered separately so a switch never blocks on 18 new cube faces.
+  // Live cube captures are used for windows only. The station probe is
+  // retained for steel, so bodywork and reflections have independent costs.
   const localProbes = [];
+  const clearGlass = {value:0};
+  const canCapture=hasHDR && typeof renderer.getRenderTarget==='function';
+  let captureNow=-Infinity, activeProbe=null;
+  const probePosition=new T.Vector3();
+  function liveTarget(size){
+    return new T.WebGLCubeRenderTarget(size,{
+      type:T.HalfFloatType,generateMipmaps:false,minFilter:T.LinearFilter
+    });
+  }
   const water = {};
   for (const [k,v] of Object.entries(PERIODS.sunset.water))
     water['water_'+k] = {value:new T.Vector3(...v)};
@@ -459,24 +473,31 @@ export function buildLighting(THREE, scene, renderer) {
   const trainRoots = [];
   function bindTrain(group) {
     if (!group || trainRoots.some(t => t.group === group)) return;
-    trainRoots.push({ group, z: NaN, open: NaN, nearby: false });
+    const train={group,z:NaN,open:NaN,nearby:false,glass:[],passive:[],target:null,eye:null,
+      captureZ:NaN,captureAt:-Infinity,capturePeriod:null,captureSize:0};
+    trainRoots.push(train);
     const index = group.position.x > 0 ? 1 : 0;
     const probe = probes[index];
-    if (!probe) { group.traverse(prepareMesh); return; }
-    // Do not leak a side-specific reflection into a shared train material.
     const remap = new Map();
     function localMaterial(mat) {
+      if(mat?.isMeshBasicMaterial && /train:(cabGlass|windshield)$/.test(mat.name)){
+        if(!remap.has(mat)){
+          const local=mat.clone();
+          train.passive.push({material:local,opacity:local.opacity});remap.set(mat,local);
+        }
+        return remap.get(mat);
+      }
       if (!mat?.isMeshStandardMaterial || mat.envMap) return mat;
-      if (!(mat.metalness >= .34 || mat.roughness <= .25 ||
-          /steel|glass|windshield/.test(mat.name))) return mat;
+      const glazing = /glass|windshield/i.test(mat.name);
+      if (!(glazing || (probe && (mat.metalness >= .34 || mat.roughness <= .25 ||
+          /steel/.test(mat.name))))) return mat;
       if (!remap.has(mat)) {
         const local = mat.clone();
-        local.envMap = probe.texture;
-        const glazing = /glass|windshield/.test(mat.name);
-        local.envMapIntensity = glazing ? (mat.name.includes('windshield') ? 1.12 : 1.85) : .82;
+        if (!glazing) local.envMap = probe.texture;
+        local.envMapIntensity = glazing ? (mat.name.includes('windshield') ? 1.12 : 1.70) : .82;
         localProbes.push({material:local,intensity:local.envMapIntensity});
         local.envMapIntensity *= period.probes;
-        if (glazing) reflectedGlass(local);
+        if (glazing) {reflectedGlass(local,clearGlass);train.glass.push(local);}
         remap.set(mat, local);
       }
       return remap.get(mat);
@@ -486,6 +507,58 @@ export function buildLighting(THREE, scene, renderer) {
         ? obj.material.map(localMaterial) : localMaterial(obj.material);
     });
     group.traverse(prepareMesh);
+  }
+
+  function setClearTrainGlass(clear){
+    clearGlass.value=clear?1:0;
+    for(const train of trainRoots)for(const {material,opacity} of train.passive)
+      material.opacity=clear?.025:opacity;
+    if(!clear)for(const train of trainRoots)train.captureAt=-Infinity;
+  }
+
+  function updateTrainReflections(camera, now, tunnelMix=0){
+    if(!canCapture || clearGlass.value) return;
+    // Refresh immediately on entry to or exit from the tunnel.
+    const size=low?32:64,zone=tunnelMix>.38;
+    function captureState(train){
+      const p=train.group.position,half=(train.group.userData.cars||8)*10-1.4;
+      const distance=Math.hypot(camera.position.x-p.x,Math.max(0,Math.abs(camera.position.z-p.z)-half));
+      const z=T.MathUtils.clamp(camera.position.z,p.z-half,p.z+half);
+      const refresh=!train.target||train.captureSize!==size||train.capturePeriod!==period||
+        train.captureTunnel!==zone;
+      const elapsed=now-train.captureAt;
+      return {train,distance,z,refresh,elapsed};
+    }
+    const jobs=trainRoots.filter(t=>t.group.visible&&t.glass.length).map(captureState)
+      .filter(j=>j.distance<=48);
+    const nearest=jobs.reduce((a,j)=>!a||j.distance<a.distance?j:a,null);
+    if(now-captureNow<(low?330:175)&&!(nearest?.refresh&&
+      (nearest.train.captureTunnel!==zone||!activeProbe)))return;
+    const job=jobs.filter(j=>{
+      if(j!==nearest && (low||j.distance>24))return false;
+      return j.refresh || j.elapsed>=850 || Math.abs(j.z-j.train.captureZ)>=(low?6:3);
+    }).sort((a,b)=>Number(b.refresh)-Number(a.refresh)||b.elapsed-a.elapsed||a.distance-b.distance)[0];
+    if(!job)return;
+    const {train,z}=job,{group}=train;
+    if(train.captureSize!==size){
+      train.target?.dispose();
+      train.target=liveTarget(size);
+      train.eye=new T.CubeCamera(.20,low?95:145,train.target);
+      train.captureSize=size;
+    }
+    probePosition.set(group.position.x,1.62,z);
+    train.eye.position.copy(probePosition);
+    // Hide own geometry so the camera sees the surroundings, not the cabin,
+    // and so no visible window can sample the render target being updated.
+    const visibility=group.visible,shadowEnabled=renderer.shadowMap.enabled;
+    group.visible=false;renderer.shadowMap.enabled=false;
+    try {train.eye.update(renderer,scene);}
+    finally {group.visible=visibility;renderer.shadowMap.enabled=shadowEnabled;}
+    for(const mat of train.glass)if(mat.envMap!==train.target.texture){
+      mat.envMap=train.target.texture;mat.needsUpdate=true;
+    }
+    activeProbe=train;captureNow=train.captureAt=now;
+    train.captureZ=z;train.capturePeriod=period;train.captureTunnel=zone;
   }
 
   const gaze = new T.Vector3();
@@ -525,8 +598,9 @@ export function buildLighting(THREE, scene, renderer) {
     sun.dispose();
     skyMap?.dispose();
     for (const probe of probes) probe.dispose();
+    for (const train of trainRoots) train.target?.dispose();
   }
 
   return { update, setTimeOfDay, get baseExposure(){return baseExposure;},
-    setQuality, bakePlatform, bindTrain, dispose };
+    setQuality, bakePlatform, bindTrain, setClearTrainGlass, updateTrainReflections, dispose };
 }
