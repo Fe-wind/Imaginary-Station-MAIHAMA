@@ -6,7 +6,7 @@ import {buildTrains} from './trains.js';
 import {buildLighting} from './lighting.js';
 import {createRideAudio} from './ride-audio.js';
 import {createStationAudio} from './station-audio.js';
-import {serviceFrame,RIDE_DOOR_Z,RIDE_END,SCALE,DEPART,KASAI_Z,EXPRESS_END} from './ride.js';
+import {serviceFrame,advanceRideElapsed,RIDE_DOOR_Z,RIDE_END,SCALE,DEPART,KASAI_Z,EXPRESS_END} from './ride.js';
 import {buildAvatar} from './avatar.js';
 import {buildTunnel} from './tunnel.js';
 import {buildRideScenery} from './ride-scenery.js';
@@ -56,6 +56,7 @@ const stationAudio=createStationAudio();
 const pos=new THREE.Vector3(-3.25,EYE,-14);
 let yaw=-.075,pitch=-.05,time=0,active=false,paused=false,low=coarse,bob=!reduced,motion=0,walkPhase=0,shot=null,clean=false,dirty=true;
 let footY=0,kasai=false,kasaiTrain=null,support=0,returningToTrain=false;
+let sprint=false,lift=0,jumpVelocity=0,rideSpeed=1;
 const access=expressScenery.walk;
 function kamiSurface(x,z,base){
  if(x>=access.street)return access.surface(x,z,base);
@@ -150,6 +151,12 @@ addEventListener('resize',quality);quality();
 function later(){if(document.pointerLockElement===canvas)document.exitPointerLock?.();}
 function setPerspective(v){third=!!v;$('perspective').setAttribute('aria-pressed',String(third));$('perspective').textContent=third?'FPS（一人称）':'TPS（三人称）';dirty=true;}
 $('perspective').onclick=()=>setPerspective(!third);
+const speeds=document.querySelectorAll('[data-ride-speed]');
+for(const button of speeds)button.onclick=()=>{
+ rideSpeed=Number(button.dataset.rideSpeed);
+ for(const b of speeds)b.setAttribute('aria-pressed',String(b===button));
+ rideUI();
+};
 for(const b of document.querySelectorAll('[data-day]'))b.onclick=()=>{daylight=b.dataset.day;light.setTimeOfDay(daylight);for(const q of document.querySelectorAll('[data-day]'))q.setAttribute('aria-pressed',String(q===b));dirty=true;};
 function showPanel(v){$('panel').hidden=!v||clean;$('open').setAttribute('aria-expanded',String(v&&!clean));if(v)later();}
 function updateHUD(){document.body.classList.toggle("riding",!!ride);document.body.classList.toggle('clean',clean);$('intro').hidden=active||clean;$('nav').hidden=!active||clean||!!ride;$('pad').hidden=!active||clean;$('viewmenu').hidden=!active||!shot||clean;$('walk').hidden=!shot;$('loc').textContent=shot?.label??'';if(clean)showPanel(false);}
@@ -167,7 +174,7 @@ function nextTrain(track,lead){
  const shift=track===1?track2Offset:0;
  return trains.next(time+shift,track,lead)-shift;
 }
-function jump(id){if(ride||kasai)return false;const p=points[id];if(!p)return false;shot=p;if(typeof p.t==='number')time=p.t-(p.track===1?track2Offset:0);else if(p.track!==undefined)time=nextTrain(p.track,p.lead);keys.clear();showPanel(false);updateHUD();dirty=true;return true;}
+function jump(id){if(ride||kasai)return false;const p=points[id];if(!p)return false;land();shot=p;if(typeof p.t==='number')time=p.t-(p.track===1?track2Offset:0);else if(p.track!==undefined)time=nextTrain(p.track,p.lead);keys.clear();showPanel(false);updateHUD();dirty=true;return true;}
 function activate(){stationAudio.unlock();active=true;updateHUD();if(!coarse)canvas.focus({preventScroll:true});dirty=true;}
 function togglePause(){paused=!paused;$('pause').textContent=paused?'運行を再開':'運行を停止';$('pause').setAttribute('aria-pressed',String(paused));dirty=true;}
 $('start').onclick=activate;$('open').onclick=()=>showPanel($('panel').hidden);
@@ -194,7 +201,7 @@ function rideUI(){
  for(const [i,key] of ['stationName','stationLatin','stationNumber'].entries())
    if($(key).textContent!==names[i])$(key).textContent=names[i];
  $('kasaiReturn').hidden=!kasai||!!ride;
- $('nav').hidden=!active||clean||!!ride||kasai;
+ $('nav').hidden=!active||clean||!!ride||kasai||(coarse&&can);
  $('localSkip').disabled=!!ride||kasai;$('next').disabled=!!ride||kasai;
  const scheduled=trains.roots[1].userData.service;
  $('rideView').disabled=!!ride||kasai||scheduled==='pass';
@@ -206,11 +213,13 @@ function rideUI(){
    ride.phase==='kasaiPass'?N.kasai.ja+'を通過':express?'京葉線 急行 東京行 · 次は 新木場':'武蔵野線 各駅停車 東京行 · 次は '+N.kasai.ja
  ):(kasai?kamiGuide():can?'開いたドアに向かって歩くと乗車':'');
  if(kasai&&!ride)$('rideControls').hidden=false;
- if(label!==rideText){rideText=label;$('rideStatus').textContent=label;}
+ const fast=ride&&ride.phase!=='boarding'&&!ride.station&&!paused&&rideSpeed>1;
+ const status=fast?(label?label+' · ':'')+rideSpeed+'倍速':label;
+ if(status!==rideText){rideText=status;$('rideStatus').textContent=status;}
  
 }
 function standAtDoor(doorZ=RIDE_DOOR_Z){
- shot=null;pos.set(-4.75,EYE,doorZ);footY=0;yaw=Math.PI/2;pitch=-.05;
+ land();shot=null;pos.set(-4.75,EYE,doorZ);footY=0;yaw=Math.PI/2;pitch=-.05;
 }
 function showRideDoor(doorZ){
  if(!active)activate();
@@ -240,7 +249,7 @@ $('kasaiReturn').onclick=()=>{
  if(!kasai)return;
  kasai=false;kasaiTrain=null;support=0;returningToTrain=false;ride=null;audio?.stop();audio=null;
  // Manual demo reset is explicit; never teleport a local passenger on arrival.
- pos.set(-3.25,EYE,-14);footY=0;yaw=-.075;pitch=-.05;
+ land();pos.set(-3.25,EYE,-14);footY=0;yaw=-.075;pitch=-.05;
  track2Offset=localArrivalAfter(time+track2Offset,12)-time;
  keys.clear();leaveShot();render(0,false);
 };
@@ -305,13 +314,22 @@ $('photo').onclick=()=>{
   },'image/png');
  }catch{message('画像を書き出せませんでした');}
 };
-let clearTrainGlass=false;
-$('clearTrainGlass').onclick=()=>{
- clearTrainGlass=!clearTrainGlass;
+const glassKey='maihama.clearTrainGlass';
+let clearTrainGlass=true;
+// Standalone file URLs may not allow storage. Only an explicit setting
+// overrides the high-transmission default; the switch always works in memory.
+try{clearTrainGlass=localStorage.getItem(glassKey)!=='false';}catch{}
+function applyGlass(){
  light.setClearTrainGlass(clearTrainGlass);
  $('clearTrainGlass').setAttribute('aria-pressed',String(clearTrainGlass));
  $('clearTrainGlass').textContent=clearTrainGlass?'窓：反射なし（高透過）':'窓：リアルタイム反射';
  dirty=true;
+}
+applyGlass();
+$('clearTrainGlass').onclick=()=>{
+ clearTrainGlass=!clearTrainGlass;
+ applyGlass();
+ try{localStorage.setItem(glassKey,String(clearTrainGlass));}catch{}
 };
 $('quality').onclick=()=>{low=!low;quality();};
 $('bob').onclick=()=>{bob=!bob;$('bob').setAttribute('aria-pressed',String(bob));dirty=true;};
@@ -323,10 +341,37 @@ const stationSolid=(x,z)=>{
 };
 const kasaiSolid=access.platformSolid;
 const blocker=(x,z)=>x < -4.94||(kasai?kasaiSolid(x,z):stationSolid(x,z));
+function toggleSprint(){
+ sprint=!sprint;
+ $('sprint').setAttribute('aria-pressed',String(sprint));
+ $('sprintStatus').hidden=!sprint;
+}
+// Vertical travel is local to the supporting floor. Keep every horizontal
+// collision active, including closed doors, platform edges and stair rails.
+const gravity=9.81;
+function jumpLimit(){
+ if(ride)return .18;
+ // Reduce headroom smoothly near a train door, including a running approach.
+ return support?.40:clamp(.18+(pos.x-DECK_EDGE-.30)*.28,.18,.40);
+}
+function jumpPlayer(){
+ if(lift>0||jumpVelocity>0)return;
+ if(shot)startFromShot();
+ jumpVelocity=Math.sqrt(2*gravity*jumpLimit());
+}
+function land(){lift=jumpVelocity=0;pos.y=EYE+footY;}
+function updateJump(dt){
+ if(!lift&&!jumpVelocity)return;
+ lift+=(jumpVelocity-gravity*dt*.5)*dt;
+ jumpVelocity-=gravity*dt;
+ const limit=jumpLimit();
+ if(lift>limit){lift=limit;jumpVelocity=Math.min(0,jumpVelocity);}
+ if(lift<=0&&jumpVelocity<=0)land();
+ dirty=true;
+}
 function move(dt){
  const a=Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown'));
  const b=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'));
- const sprint=keys.has('ShiftLeft')||keys.has('ShiftRight');
  const distance=(sprint?4.4:2.15)*dt/Math.max(1,Math.hypot(a,b));
  const dx=(-Math.sin(yaw)*a+Math.cos(yaw)*b)*distance,dz=(-Math.cos(yaw)*a-Math.sin(yaw)*b)*distance;
  const beforeX=pos.x,beforeZ=pos.z;
@@ -364,22 +409,29 @@ function move(dt){
  if(!ride&&!support&&pos.x<DECK_EDGE+.23&&openDoor(pos.z)===null)pos.x=Math.min(DECK_EDGE+.23,pos.x+dt*3.4);
  if(ride&&!ride.canCross&&pos.x>TRAIN_X+1.118)pos.x=Math.max(TRAIN_X+1.118,pos.x-dt*3.4);
  const floorTarget=support||FLOOR*clamp((DECK_EDGE-pos.x)/(DECK_EDGE-BODY_EDGE),0,1);
- footY+= (floorTarget-footY)*Math.min(1,dt*25);pos.y=EYE+footY;
+ footY+=(floorTarget-footY)*Math.min(1,dt*25);
+ updateJump(dt);pos.y=EYE+footY+lift;
  const moved=Math.hypot(pos.x-beforeX,pos.z-beforeZ)>.00001;
- motion=THREE.MathUtils.lerp(motion,bob&&moved?1:0,Math.min(1,dt*11));
+ motion=THREE.MathUtils.lerp(motion,bob&&moved&&!lift?1:0,Math.min(1,dt*11));
  walkPhase+=dt*(sprint?16:10);
  return moved;
 }
-const handled=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight']);
+const handled=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
 addEventListener('keydown',e=>{
  if(e.key==='Escape'){if(clean)quietView(false);showPanel(false);keys.clear();return;}
  if(e.code==='KeyP'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();showPanel($('panel').hidden);keys.clear();return;}
  if(!active)return;
+ if($('panel').hidden&&(e.code==='Space'||e.code==='ShiftLeft'||e.code==='ShiftRight')){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  e.preventDefault();
+  if(!e.repeat){if(e.code==='Space')jumpPlayer();else toggleSprint();}
+  return;
+ }
  if(!audio&&!ride&&!support&&handled.has(e.code)&&pos.x<-3.75)audio=createRideAudio();
  if(e.code==='KeyV'&&!e.repeat){setPerspective(!third);e.preventDefault();return;}
  
- if(e.code==='KeyR'&&!ride&&!kasai){pos.set(-3.25,EYE,-14);footY=0;yaw=-.075;pitch=-.05;leaveShot();return;}
- if(handled.has(e.code)){if(shot&&!e.code.startsWith('Shift'))startFromShot();keys.add(e.code);e.preventDefault();}
+ if(e.code==='KeyR'&&!ride&&!kasai){land();pos.set(-3.25,EYE,-14);footY=0;yaw=-.075;pitch=-.05;leaveShot();return;}
+ if(handled.has(e.code)){if(shot)startFromShot();keys.add(e.code);e.preventDefault();}
 });
 addEventListener('keyup',e=>keys.delete(e.code));
 addEventListener('blur',()=>keys.clear());
@@ -407,6 +459,13 @@ document.querySelectorAll('[data-key]').forEach(b=>{
  b.onpointerdown=e=>{if(!audio&&!ride&&!support&&pos.x<-3.75)audio=createRideAudio();e.preventDefault();b.setPointerCapture(e.pointerId);if(shot)startFromShot();keys.add(b.dataset.key);};
  for(const name of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(name,()=>keys.delete(b.dataset.key));
 });
+// Pointerdown also works for a second thumb while holding a direction.
+// Clicks with no pointer detail are keyboard/assistive activation.
+for(const [id,action] of [['jump',jumpPlayer],['sprint',toggleSprint]]){
+ const button=$(id);
+ button.onpointerdown=e=>{if(e.button===0){e.preventDefault();action();}};
+ button.onclick=e=>{if(!e?.detail)action();};
+}
 let status=['',''];
 function applyStatus(data){
  if(!Array.isArray(data))return;
@@ -420,7 +479,7 @@ function render(dt,advance,elapsed=dt){
  if(ride){
   const prevZ=ride.z;
   if(advance&&!paused){
-   rideElapsed=Math.min(ride.service==='express'?EXPRESS_END:RIDE_END,rideElapsed+elapsed);
+   rideElapsed=advanceRideElapsed(rideElapsed,elapsed,ride.service,rideSpeed);
   }
   Object.assign(ride,serviceFrame(rideElapsed,ride.doorZ,ride.service));
   pos.z+=ride.z-prevZ;
@@ -430,7 +489,7 @@ function render(dt,advance,elapsed=dt){
   audio?.update(ride.phase,speed,rideMuted);
  }else if(kasai)trains.setRidePose(KASAI_Z,1,'local');
  const moved=active&&!shot?move(dt):false;
- const sway=!reduced&&ride&&rideElapsed>DEPART&&bob?Math.sin(rideElapsed*8)*.006:0;
+ const sway=!reduced&&ride&&rideElapsed>DEPART&&!ride.station&&bob?Math.sin(time*8)*.006:0;
  updateFov();
  if(shot){cam.position.set(...shot.p);cam.lookAt(...shot.look);}
  else{cam.position.copy(pos);cam.position.y+=Math.sin(walkPhase)*motion*.020+sway;cam.rotation.set(pitch,yaw,Math.sin(walkPhase*.5)*motion*.004);}
@@ -446,7 +505,7 @@ function render(dt,advance,elapsed=dt){
  }
  const passenger=!!ride; const viewYaw=yaw;
  const baseX=cam.position.x,baseZ=cam.position.z;
- avatar.update({x:baseX,y:footY,z:baseZ,localX:baseX,localZ:baseZ-(ride?ride.z-60:0),yaw:viewYaw,moving:moved,sprinting:keys.has('ShiftLeft')||keys.has('ShiftRight'),dt,visible:active&&third&&!shot});
+ avatar.update({x:baseX,y:footY,lift,z:baseZ,localX:baseX,localZ:baseZ-(ride?ride.z-60:0),yaw:viewYaw,moving:moved,sprinting:sprint,dt,visible:active&&third&&!shot});
  if(third&&!shot&&active){
   const confined=passenger||(!support&&baseX<-4.94);
   const limit=confined?.91:2.45;
@@ -474,8 +533,11 @@ function render(dt,advance,elapsed=dt){
   if(back<min)avatar.root.visible=false;
   let x=baseX+Math.sin(viewYaw)*back,z=baseZ+Math.cos(viewYaw)*back;
   if(passenger)x=clamp(x,-8.24,-5.88);
-  if(back>=min){cam.position.set(x,backFloor+(confined?1.78:2.12),z);
-  cam.lookAt(baseX-Math.sin(viewYaw)*2.65,footY+(confined?1.44:1.32)+Math.sin(pitch)*1.85,baseZ-Math.cos(viewYaw)*2.65);}
+  if(back>=min){
+   const follow=lift*(confined?.20:.55);
+   cam.position.set(x,backFloor+(confined?1.78:2.12)+follow,z);
+   cam.lookAt(baseX-Math.sin(viewYaw)*2.65,footY+follow+(confined?1.44:1.32)+Math.sin(pitch)*1.85,baseZ-Math.cos(viewYaw)*2.65);
+  }
  }
  route?.update?.({z:(baseZ-route.root.position.z)/SCALE,mode:ride?.phase??'platform'});
  if(ride||kasai){

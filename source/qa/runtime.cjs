@@ -1,7 +1,7 @@
 // Node simulation: execute the actual standalone bundle with DOM/canvas stubs
 // and run the live input and movement handlers; WebGL drawing is not tested.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),{createCanvas}=require('@napi-rs/canvas');
-let now=0,raf=null,targets=new Map(),keyboard={},dayModes=[],pad=[];
+let now=0,raf=null,targets=new Map(),keyboard={},dayModes=[],speeds=[],pad=[];
 class Target{
  constructor(id){this.id=id;this.hidden=true;this.style={};this.dataset={};this.attrs={};this.events={};this.classList={toggle(){}};}
  addEventListener(k,f){(this.events[k]??=[]).push(f);}
@@ -11,31 +11,65 @@ class Target{
 }
 const get=id=>targets.get(id)??(targets.set(id,new Target(id)),targets.get(id));
 for(const v of ['morning','noon','sunset','night']){const d=new Target(v);d.dataset.day=v;dayModes.push(d);}
-const doc=new Target('document');Object.assign(doc,{body:get('body'),hidden:false,getElementById:get,querySelectorAll:s=>s==='[data-day]'?dayModes:pad,createElement:s=>s==='canvas'?createCanvas(2,2):new Target(s)});
+for(const v of ['1','2','4']){const d=get('speed'+v);d.dataset.rideSpeed=v;speeds.push(d);}
+const doc=new Target('document');Object.assign(doc,{body:get('body'),hidden:false,getElementById:get,querySelectorAll:s=>s==='[data-day]'?dayModes:s==='[data-ride-speed]'?speeds:pad,createElement:s=>s==='canvas'?createCanvas(2,2):new Target(s)});
 let deliveredSeeds=[];const box={console,document:doc,crypto:{getRandomValues(a){a[0]=123456789;deliveredSeeds.push(a[0]);return a;}},performance:{now:()=>now},window:null,devicePixelRatio:1,innerWidth:1200,innerHeight:750,matchMedia:()=>({matches:false}),requestAnimationFrame:f=>raf=f,addEventListener:(n,f)=>(keyboard[n]??=[]).push(f)};box.window=box;
+const saved=new Map();
+box.localStorage={getItem:k=>saved.get(k)??null,setItem:(k,v)=>saved.set(k,v)};
 let html=fs.readFileSync(require('node:path').resolve(__dirname,'../../南舞浜駅3D.html'),'utf8'),js=html.match(/<script>\s*([\s\S]*)<\/script>/)[1];
+assert.deepEqual(Array.from(html.matchAll(/data-ride-speed="(\d+)"/g),m=>m[1]),speeds.map(s=>s.dataset.rideSpeed));
+assert.doesNotMatch(html,/Shift長押し/);
 js=js.replace('new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:\'high-performance\'})','({shadowMap:{},capabilities:{maxTextureSize:2048},extensions:{has:()=>false},info:{render:{frame:0,calls:0,triangles:0},memory:{geometries:0}},setPixelRatio(){},setSize(){},render(s,c){s.updateMatrixWorld();c.updateMatrixWorld();this.info.render.frame++}})');
 vm.runInNewContext(js,box,{timeout:30000});
-const ui=id=>get(id).onclick(), k=(type,code)=>(keyboard[type]??[]).forEach(f=>f({key:code,code,repeat:false,preventDefault(){}})), run=(n=1,ms=54)=>{for(let i=0;i<n;i++){now+=ms;raf(now);}}, down=code=>k('keydown',code),up=code=>k('keyup',code), tap=c=>{down(c);up(c);}, app=box.maihama;
+const ui=id=>get(id).onclick(), k=(type,code,repeat=false)=>(keyboard[type]??[]).forEach(f=>f({key:code,code,repeat,preventDefault(){}})), run=(n=1,ms=54)=>{for(let i=0;i<n;i++){now+=ms;raf(now);}}, down=code=>k('keydown',code),up=code=>k('keyup',code), tap=c=>{down(c);up(c);}, app=box.maihama;
+const pressTouch=id=>{get(id).onpointerdown({button:0,preventDefault(){}});get(id).onclick({detail:1});};
+const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,a+' != '+b);
 tap('KeyP');assert.equal(get('panel').hidden,false);
-ui('clearTrainGlass');assert.equal(get('clearTrainGlass').attrs['aria-pressed'],'true');
+assert.equal(get('clearTrainGlass').attrs['aria-pressed'],'true');assert.equal(saved.size,0);
 assert.match(get('clearTrainGlass').textContent,/反射なし/);
 ui('clearTrainGlass');assert.equal(get('clearTrainGlass').attrs['aria-pressed'],'false');
-
+assert.equal(saved.get('maihama.clearTrainGlass'),'false');
+ui('clearTrainGlass');assert.equal(saved.get('maihama.clearTrainGlass'),'true');
+ui('speed4');assert.deepEqual(speeds.map(b=>b.attrs['aria-pressed']),['false','false','true']);
 tap('KeyP');assert.equal(get('panel').hidden,true);
 ui('start');assert.equal(app.rideState().service,'express');assert.match(app.statuses()[1],/京葉線.*東京/);assert.match(app.statuses()[0],/武蔵野線/);
 let p=app.position();down('KeyW');run();up('KeyW');let step=app.position();
 let walk=Math.hypot(step.x-p.x,step.z-p.z);assert.ok(walk>.11&&walk<.12);
-down('ShiftLeft');down('KeyW');run();up('KeyW');up('ShiftLeft');p=app.position();assert.ok(Math.hypot(step.x-p.x,step.z-p.z)>2*walk);
+down('ShiftLeft');k('keydown','ShiftLeft',true);up('ShiftLeft');
+down('KeyW');run();up('KeyW');p=app.position();assert.ok(Math.hypot(step.x-p.x,step.z-p.z)>2*walk);
+assert.equal(get('sprintStatus').hidden,false);
+tap('ShiftRight');down('KeyW');run();up('KeyW');step=app.position();close(Math.hypot(step.x-p.x,step.z-p.z),walk);
+pressTouch('sprint');assert.equal(get('sprint').attrs['aria-pressed'],'true');
+pressTouch('sprint');assert.equal(get('sprint').attrs['aria-pressed'],'false');
+const floor=app.position().y;
+down('Space');run(5);assert.ok(app.position().y>floor+.38);
+up('Space');down('Space');run(6);close(app.position().y,floor);
+k('keydown','Space',true);run();up('Space');close(app.position().y,floor);
+tap('KeyV');run();const chase=app.viewState().camera[1];pressTouch('jump');run(5);assert.ok(app.viewState().camera[1]>chase+.18);
+tap('KeyR');run();close(app.position().y,floor);tap('KeyV');
 tap('KeyV');run();assert.equal(app.viewState().third,true);tap('KeyV');run();assert.equal(app.viewState().third,false);
 ui('school');run();assert.equal(app.position().shot,'舞浜南高校の遠景');
 ui('rideView');app.setPaused(true);app.setTime(16);
 down('KeyW');run(18);up('KeyW');assert.equal(app.rideState().phase,'platform');assert.ok(app.position().x>=-5.27);
 app.setTime(16+26-3.8);assert.ok(app.rideState().door>.9999);assert.equal(app.rideState().canCross,false);
-down('ShiftLeft');down('KeyW');run(20);up('KeyW');up('ShiftLeft');assert.equal(app.rideState().phase,'platform');
+tap('ShiftLeft');tap('Space');down('KeyW');run(20);up('KeyW');tap('ShiftLeft');assert.equal(app.rideState().phase,'platform');
 app.setTime(19.1);const yaw=app.position().yaw;
 down('KeyW');for(let i=0;i<15;i++){const before=app.position();run();const next=app.position();assert.equal(next.yaw,yaw);assert.ok(Math.abs(next.x-before.x)<=.117);}
 up('KeyW');assert.equal(app.rideState().phase,'boarding');assert.equal(deliveredSeeds.length,1);const local=app.viewState().passenger;
+app.previewRideElapsed(0);app.setPaused(false);run(1,1000);assert.equal(app.rideState().canCross,true);
+run(1,4000);close(app.rideState().z,60);run(1,9500);assert.equal(app.rideState().phase,'bridge');
+assert.match(get('rideStatus').textContent,/4倍速/);
+const deck=app.position().y;tap('Space');run(4);assert.ok(app.position().y>deck+.16&&app.position().y<=deck+.18);
+run(4);close(app.position().y,deck);
+for(const rate of [1,2,4]){
+ tap('KeyP');ui('speed'+rate);tap('KeyP');
+ const before=app.rideState().z,clock=app.getTime();
+ down('KeyD');run();up('KeyD');
+ close(before-app.rideState().z,546/32*rate*.054);
+ close(app.getTime()-clock,.054);close(local[1]-app.viewState().passenger[1],walk);
+ down('KeyA');run();up('KeyA');close(local[1],app.viewState().passenger[1]);
+}
+app.setPaused(true);const frozen=app.rideState().z;run(1,900);close(frozen,app.rideState().z);
 const samples=[];
 let seen=new Set();
 for(let t=5;t<250.25;t+=2){
@@ -46,7 +80,10 @@ for(let t=5;t<250.25;t+=2){
 }
 assert.deepEqual(samples.map(x=>x[1]),['approach','bridge','expressRun','kasaiPass','arakawa','dark','return']);
 app.previewRideElapsed(210);down('KeyD');run(5);up('KeyD');assert.ok(Math.abs(app.viewState().passenger[1]-local[1])>.4);
-down('KeyA');run(5);up('KeyA');app.previewRideElapsed(250.25);assert.equal(app.rideState().station,'maihama');
+down('KeyA');run(5);up('KeyA');app.previewRideElapsed(246);app.setPaused(false);
+run(1,750);assert.equal(app.rideState().station,'maihama');assert.ok(app.rideState().door<.01);
+run(1,2200);assert.equal(app.rideState().canCross,false);run(1,300);assert.equal(app.rideState().canCross,true);
+assert.doesNotMatch(get('rideStatus').textContent,/倍速/);app.setPaused(true);
 down('KeyS');run(16);up('KeyS');assert.equal(app.rideState().phase,'platform');
 // Re-enter the exact same doorway of the express before any clock skip.
 down('KeyW');run(16);up('KeyW');assert.equal(app.rideState().phase,'boarding');assert.equal(app.rideState().service,'express');
@@ -60,11 +97,13 @@ app.setPaused(true);ui('rideView');app.setPaused(true);
 down('KeyW');run(13);up('KeyW');assert.equal(app.rideState().phase,'boarding');
 assert.equal(deliveredSeeds.length,3);
 app.previewRideElapsed(150);assert.equal(app.rideState().phase,'kasaiApproach');assert.equal(app.rideState().canCross,false);
-app.previewRideElapsed(158.25);assert.equal(app.rideState().station,'kasai');assert.equal(get('stationName').textContent,'上舞浜');
+app.previewRideElapsed(5);app.setPaused(false);run(1,37500);assert.equal(app.rideState().station,'kasai');
+assert.equal(app.rideState().canCross,false);run(1,2951);assert.equal(app.rideState().canCross,true);
+app.setPaused(true);assert.equal(get('stationName').textContent,'上舞浜');
 down('KeyS');run(16);up('KeyS');assert.equal(app.rideState().phase,'kasaiPlatform');assert.ok(app.position().z<-1900);
 down('KeyW');run(16);up('KeyW');assert.equal(app.rideState().phase,'arrived');assert.equal(app.rideState().station,'kasai');
 down('KeyS');run(16);up('KeyS');ui('kasaiReturn');assert.equal(app.rideState().phase,'platform');assert.ok(app.position().z>-20);assert.equal(get('stationName').textContent,'南舞浜');
 ui('frontDoor');app.setPaused(true);assert.equal(app.position().z,-17.2);
 down('KeyW');run(16);up('KeyW');assert.equal(app.rideState().phase,'boarding');
 for(const el of dayModes){el.onclick();run();assert.equal(app.viewState().daylight,el.dataset.day);}
-console.log('PASS P panel, first express, one unboardable pass, local-approach skip, express arakawa/tunnel return, actual local alighting/reboarding, one new bird seed per journey; simulated DOM only');
+console.log('PASS P panel, clear glass, Shift toggle, jump, touch handlers, 1/2/4x travel with normal walking and door times, express/pass/local, alighting/reboarding, fresh bird seeds; simulated DOM only');

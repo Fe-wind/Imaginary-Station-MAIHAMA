@@ -12,16 +12,17 @@
 
 ## バージョン
 
-現行版：**v0.2.0**。変更内容は[更新履歴](source/CHANGELOG.md)、旧版のHTMLは[ファイルの履歴](https://github.com/Fe-wind/Imaginary-Station-MAIHAMA/commits/main/南舞浜駅3D.html)から確認できます。
+現行版：**v0.2.1**。変更内容は[更新履歴](source/CHANGELOG.md)、旧版のHTMLは[ファイルの履歴](https://github.com/Fe-wind/Imaginary-Station-MAIHAMA/commits/main/南舞浜駅3D.html)から確認できます。
 
 上舞浜で降りたら、ホーム中央付近の階段から改札を抜け、公園側出口へ。噴水の先に園路と海辺があります。
 
 ## 操作
 
 - WASD：移動（開いた扉から徒歩で乗り降り）
-- Shift：ダッシュ
+- Shift：ダッシュのオン／オフ
+- Space：ジャンプ
 - V：一人称／三人称の切り替え
-- P：操作・設定パネル
+- P：操作・設定パネル（乗車中の倍速と窓の反射を変更）
 
 ## Disclaimer / 免責事項・権利表記
 

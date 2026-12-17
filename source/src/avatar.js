@@ -344,17 +344,22 @@ export function buildAvatar(T, scene) {
   const upper=.394, lower=.402;
   let phase=.25, gain=0, speed=0, forward=1, side=0, elapsed=0;
   let lastX=0,lastZ=0;
-  function update({x,y,z,yaw,moving,dt,visible,sprinting=false,localX=x,localZ=z}) {
+  function update({x,y,z,yaw,moving,dt,visible,sprinting=false,lift=0,localX=x,localZ=z}) {
     const step=Math.min(.1,Math.max(0,dt||0));
     // Stride in the ground/carriage frame; train travel and turns do not
     // count as steps. The world-coordinate defaults support the original API.
     const dx=localX-lastX, dz=localZ-lastZ, dist=Math.hypot(dx,dz);
     lastX=localX; lastZ=localZ;
     const walking=!!moving&&root.visible&&step>0;
-    root.position.set(x,y,z);
+    root.position.set(x,y+lift,z);
     root.rotation.y=yaw;
     root.visible=!!visible;
     if (!visible) { gain=speed=0; phase=.25; return; }
+    // A short tuck in flight blends out before the soles meet the floor.
+    // Keep the contact shadow on that floor even when the train is moving.
+    const air=T.MathUtils.smoothstep(lift,0,.25);
+    shadow.position.y=-lift;
+    shadow.material.opacity=1-.55*air;
     elapsed+=step;
     const k=1-Math.exp(-step*16);
     if(walking) {
@@ -386,21 +391,21 @@ export function buildAvatar(T, scene) {
       const travel=p<stance ? 2*p/stance-1 : Math.cos(pi*lift);
       const arc=Math.sin(pi*lift)**2*gain;
       const pitch=-.35*Math.sin(tau*lift)*arc*forward;
-      const ankle=.076+(.077+.119*run)*arc+Math.abs(Math.sin(pitch))*(pitch<0?.168:.077);
+      const ankle=.076+(.077+.119*run)*arc+.070*air+Math.abs(Math.sin(pitch))*(pitch<0?.168:.077);
       shoe.rotation.set(pitch,-s*.07,0,'YXZ');
-      shoe.position.set(s*.073-.045*side*travel*gain,ankle,stride*travel*forward);
+      shoe.position.set(s*.073-.045*side*travel*gain,ankle,stride*travel*forward+.085*air);
       const lateral=shoe.position.x-s*.067-hipX;
       hipY=Math.min(hipY,ankle+Math.sqrt((upper+lower-.002)**2-lateral*lateral-shoe.position.z**2));
     }
     body.position.set(hipX,hipY,0);
-    body.rotation.set(-(.044+.092*run)*gain,.081*swing*forward,.018*sway);
+    body.rotation.set(-(.044+.092*run)*gain-.07*air,.081*swing*forward,.018*sway);
     head.rotation.set(-body.rotation.x*.7,-.065*swing*forward,-body.rotation.z*.7);
     tail.rotation.set(-.14*gain-.08*run-.06*swing+.015*Math.sin(elapsed*2),0,
       .13*sway+.022*Math.sin(elapsed*1.8));
     charm.rotation.z=.33*sway+.08*swing+.03*Math.sin(elapsed*2.3);
     for(const {s,arm,sleeve,hip,calf,shoe} of limbs) {
-      arm.rotation.set(-.102+s*swing*forward*(.32+.17*run),0,s*.047);
-      sleeve.rotation.x=.216+gain*(.118+.42*run)-s*swing*forward*.08;
+      arm.rotation.set(-.102+s*swing*forward*(.32+.17*run)-.28*air,0,s*(.047+.12*air));
+      sleeve.rotation.x=.216+gain*(.118+.42*run)-s*swing*forward*.08+.48*air;
       hip.set(hipX+s*.067,hipY,0);
       axis.subVectors(shoe.position,hip);
       const d=axis.length(), along=(upper*upper-lower*lower+d*d)/(2*d);

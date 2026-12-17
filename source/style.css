@@ -22,3 +22,20 @@ body.riding #rideControls{bottom:4.3rem}
 @media(pointer:coarse){body.riding #rideControls{bottom:max(7.2rem,calc(env(safe-area-inset-bottom) + 96px))}}
 
 .rideChoices{display:grid;gap:.42rem}button:disabled{opacity:.5;cursor:not-allowed}button:disabled:hover{outline:none}
+.rideSpeeds{grid-template-columns:repeat(3,1fr)}
+.rideSpeeds button[aria-pressed=true],#sprint[aria-pressed=true]{background:var(--gold);color:#182124}
+#panel{z-index:7}
+#sprintStatus{position:fixed;left:14px;bottom:14px;background:var(--panel);color:var(--gold);border-radius:.5rem;padding:.35rem .65rem;font-size:.8rem;pointer-events:none}
+.clean #sprintStatus,.clean #rideControls{display:none}
+.padActions{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));right:max(12px,env(safe-area-inset-right));display:flex;gap:4px}
+.padActions button{width:clamp(3.5rem,calc(50vw - 86px),5rem);min-height:2.8rem;font-size:.78rem}
+@media(pointer:coarse){
+ #sprintStatus{display:none}
+ #nav{bottom:max(66px,calc(env(safe-area-inset-bottom) + 54px))}
+ #rideControls,body.riding #rideControls{bottom:max(7.2rem,calc(env(safe-area-inset-bottom) + 96px))}
+}
+@media(max-width:420px){
+ #rideControls{width:max-content}
+ #rideStatus:not(:empty){white-space:normal}
+ .rideSpeeds button{padding-inline:.3rem}
+}

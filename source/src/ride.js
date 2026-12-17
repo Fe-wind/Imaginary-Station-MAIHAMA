@@ -54,6 +54,17 @@ export const EXPRESS_BORE=-3920;
 export const EXPRESS_RUN=4855;
 export const EXPRESS_STOP=247;
 export const EXPRESS_END=250.25;
+
+// Advance only the passenger's train clock. Split frames at departure and
+// stopping so the bell, door interlocks and opening never run at fast speed,
+// even on the frame that crosses the boundary.
+export function advanceRideElapsed(t,seconds,service,rate=1){
+ const express=service==='express',stop=express?EXPRESS_STOP:STOP;
+ const dwell=Math.min(seconds,Math.max(0,DEPART-t));
+ const moving=Math.min(seconds-dwell,Math.max(0,stop-t-dwell)/rate);
+ return Math.min(express?EXPRESS_END:RIDE_END,t+seconds+moving*(rate-1));
+}
+
 export function serviceFrame(t,doorZ,service='express'){
  if(service==='legacy')return rideFrame(t,doorZ);
  const reference=doorZ+.56, near=555+reference, far=near+546;

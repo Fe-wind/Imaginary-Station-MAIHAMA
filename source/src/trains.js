@@ -11,6 +11,7 @@ const SERVICES = [
   { ...MUSASHINO,track:2,cars:8,x:-7.15,z:60,direction:-1,arrival:16,destination:'東京',latin:'Tokyo',code:'MU22',run:'1524E' }
 ];
 const DOORS = [-7.2,-2.4,2.4,7.2], SIGNS=[-1,1];
+const CAB_JOIN=8.988, FLOOR_TOP=.0405, FLOOR_COLOR=0x958d86;
 const steel=0xbac3c6, bright=0xe7e9e6, dark=0x1a2328, rubber=0x14191d, sill=0x626f77;
 const ink=0x242e33, plastic=0xe8e4d9, rail=0xb6bdbe;
 const white=0xffffff;
@@ -476,13 +477,13 @@ function cabPartition(w,dir){
 
 function body(w,s,cab){
   const {box,quad,side,bar}=w;
-  const high=cab===1?8.988:9.77,low=cab===-1?-8.988:-9.77;
+  const high=cab===1?CAB_JOIN:9.77,low=cab===-1?-CAB_JOIN:-9.77;
   const z=(high+low)*.5, len=high-low;
   // Curved upper shoulder. Separate steel facets pick up the sky, fascia
   // and platform in the station probe at different grazing angles.
   const roof=[[1.465,2.204],[1.457,2.321],[1.429,2.427],[1.369,2.509],[1.286,2.562],[1.16,2.607],[.95,2.636],[.58,2.665],[0,2.68]];
   box('steel',0x929d9c,0,-.071,z,2.819,.198,len);
-  box('interior',0x958d86,0,.034,z,2.837,.013,len);
+  box('interior',FLOOR_COLOR,0,FLOOR_TOP-.0065,z,2.837,.013,len);
   box('interior',0xd9d9ce,0,2.303,z,2.75,.077,len);
   for(const sid of SIGNS){
     for(let n=0;n<roof.length-1;n++){
@@ -562,9 +563,21 @@ function face(w,s,lead){
     [2.404,1.426,plane(2.404)-.015,0x121c21],[2.5,1.356,9.805,0xced4d4],
     [2.579,1.212,9.669,0xdfdfdb],[2.644,.963,9.518,0x999e9d],[2.68,.54,9.28,0x798287]
   ];
+  // Split the curved shell at the exact saloon floor height. Sharing its
+  // contour keeps the footwell sealed without a box poking out of the nose.
+  const cut=layers.findIndex(([y])=>y>FLOOR_TOP);
+  const [y0,x0,z0]=layers[cut-1],[y1,x1,z1,color]=layers[cut];
+  const t=(FLOOR_TOP-y0)/(y1-y0);
+  layers.splice(cut,0,[FLOOR_TOP,x0+(x1-x0)*t,z0+(z1-z0)*t,color]);
   let prev;
   layers.forEach(([y,width,d,c],n)=>{
     const cur=section(y,width,d);
+    if(n===cut||n===0){
+      const bottom=n===0;
+      const p=cur.map(([x,h,z])=>[x,h,Math.max(CAB_JOIN,z)]);
+      for(let i=0;i<5;i++)quad(bottom?'steel':'interior',bottom?c:FLOOR_COLOR,
+        p[i],p[i+1],p[10-i],p[11-i],undefined,bottom);
+    }
     if(prev){
       for(let i=1;i<cur.length;i++){
         if(i===6&&(y===2.032||y===2.034))continue;
