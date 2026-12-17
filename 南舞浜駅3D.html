@@ -51,8 +51,8 @@ THE SOFTWARE.
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#172127">
-<meta name="application-version" content="0.1.2">
-<title>南舞浜駅3D v0.1.2</title>
+<meta name="application-version" content="0.2.0">
+<title>南舞浜駅3D v0.2.0</title>
 <style>:root{color-scheme:dark;font-family:system-ui,sans-serif;color:#f6f2e5;background:#19232d;--panel:#152329ed;--line:#ffffff3b;--gold:#ffd180}*{box-sizing:border-box}body{margin:0;overflow:hidden;height:100dvh}button{color:inherit;font:600 .875rem system-ui;background:#293b42;border:1px solid var(--line);border-radius:.6rem;padding:.62rem .8rem;cursor:pointer;min-height:2.6rem}button:hover,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}button[aria-pressed=true]{color:#ffdb97;border-color:#d1a257}[hidden]{display:none!important}#world{display:block;width:100vw;height:100dvh;touch-action:none;outline:none}header{position:fixed;inset:max(12px,env(safe-area-inset-top)) 14px auto;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}header button{pointer-events:auto}.station{display:flex;align-items:center;gap:.7rem;background:var(--panel);padding:.5rem .75rem;border:1px solid var(--line);border-radius:.65rem}.station strong{font-size:1.35rem;letter-spacing:.19em}.station small{display:block;letter-spacing:.16em;color:#c2cbca;font-size:.65rem}.code{display:block;text-align:center;font-size:.77rem;line-height:1.03;color:#16161a;background:#fff0e1;border:3px solid #ca3153;padding:3px 4px}main,#load{position:fixed;inset:0;display:grid;align-items:end;justify-items:start;pointer-events:none;padding:clamp(1rem,6vw,5rem)}main section,#load{background:linear-gradient(24deg,#111e24f7,#152329c5);border:1px solid var(--line);border-radius:1rem;padding:1.35rem;max-width:31rem;pointer-events:auto}#load{inset:auto auto 12px 12px;display:block;z-index:4}h1{margin:.2rem 0;font-size:clamp(1.8rem,5vw,3.4rem);letter-spacing:.06em}p{line-height:1.55}#start{background:var(--gold);color:#182124}.kicker{font-size:.76rem;letter-spacing:.13em;color:#ffd38a;margin:.5rem 0}.keyhint{font-size:.78rem;color:#c8d3cf;margin:.7rem 0 0}aside,#nav,.viewmenu{background:var(--panel);border:1px solid var(--line);border-radius:.65rem;padding:.75rem;position:fixed}aside{right:14px;top:max(65px,calc(env(safe-area-inset-top) + 60px));width:min(20rem,calc(100vw - 28px));z-index:3}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.42rem}#nav{bottom:max(12px,env(safe-area-inset-bottom));right:14px;max-width:calc(100vw - 28px);font-size:.78rem;width:19rem}#nav small{color:#b9c7c4}.orient{display:flex;align-items:center;gap:7px}.bar{position:relative;flex:1;height:4px;background:#74949c;border-radius:8px}.bar i{position:absolute;top:50%;width:10px;height:10px;transform:translate(-50%,-50%);border-radius:50%;background:#ffd180}#board{display:grid;gap:.28rem;margin:.52rem 0 .16rem}#track1,#track2{display:block}#track1{color:#92ddf7}#track2{color:#ffc1cb}.viewmenu{top:82px;left:14px;font-size:.78rem;padding:.4rem .55rem}.viewmenu button{margin-right:.45rem}.pad{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:12px;display:none;grid-template-columns:repeat(3,2.7rem);gap:3px}.pad button{padding:.2rem;touch-action:none;background:#18272ce6}.pad button:first-child{grid-column:2}.pad button:nth-child(2){grid-column:1}@media(pointer:coarse){.pad{display:grid}#nav{width:min(19rem,calc(100vw - 165px))}}@media(max-width:540px){.station strong{font-size:1.15rem}main{padding:1rem}main section{padding:1rem}.viewmenu{top:76px}#nav{padding:.55rem}}
 .clean header,.clean #panel{display:none!important}
 aside{max-height:calc(100dvh - max(65px,calc(env(safe-area-inset-top) + 60px)) - 8px);overflow-y:auto}
@@ -83,7 +83,7 @@ body.riding #rideControls{bottom:4.3rem}
 <canvas id="world" tabindex="0" aria-label="南舞浜駅の三次元ホーム"></canvas>
 <div id="load" role="status">南舞浜のホームを準備中…</div>
 <header><div class="station"><b class="code">JE<br><span id="stationNumber">07</span></b><div><strong id="stationName">南舞浜</strong><small id="stationLatin">MINAMI-MAIHAMA</small></div></div><button id="open" aria-expanded="false" aria-controls="panel" aria-keyshortcuts="P">操作と設定 [P]</button></header>
-<main id="intro" hidden><section><p class="kicker">JR 京葉線 · 非公式の3D再現 · v0.1.2</p><h1>南舞浜駅を歩く。</h1><p>柱の間を抜けて、ホームの端まで。高架を行き交う列車を、目の高さで眺める。</p><button id="start">ホームを歩く</button><p class="keyhint">PC：WASDで移動、マウスで見回す、Shift長押しでダッシュ、Vで視点変更<br>スマホ：画面をスワイプ、左下のボタンで移動</p></section></main>
+<main id="intro" hidden><section><p class="kicker">JR 京葉線 · 非公式の3D再現 · v0.2.0</p><h1>南舞浜駅を歩く。</h1><p>柱の間を抜けて、ホームの端まで。高架を行き交う列車を、目の高さで眺める。</p><button id="start">ホームを歩く</button><p class="keyhint">PC：WASDで移動、マウスで見回す、Shift長押しでダッシュ、Vで視点変更<br>スマホ：画面をスワイプ、左下のボタンで移動</p></section></main>
 <div class="viewmenu" id="viewmenu" hidden><button id="walk" hidden>散策に戻る</button><span id="loc"></span></div>
 <aside id="panel" hidden>
 <p class="kicker">視点を選ぶ</p>
@@ -95,7 +95,7 @@ body.riding #rideControls{bottom:4.3rem}
 <p class="kicker">景色の時間帯</p><div id="dayModes" class="grid"><button data-day="morning">朝</button><button data-day="noon">昼</button><button data-day="sunset" aria-pressed="true">夕方</button><button data-day="night">夜</button></div><p class="kicker">視点・表示</p><button id="perspective" aria-pressed="false">TPS（三人称）</button><div class="grid"><button id="quality" aria-pressed="false">軽量表示</button><button id="bob" aria-pressed="true">歩行の揺れ</button></div>
 <button id="clearTrainGlass" aria-pressed="false">窓：リアルタイム反射</button>
 <button id="sound" aria-pressed="false">音を消す</button>
-<p class="keyhint">P：操作パネル · V：一人称／三人称 · Esc：マウス固定解除 · R：中央へ · Shift長押し：ダッシュ<br>寸法の一部と運行は再現用の近似です。 · v0.1.2</p>
+<p class="keyhint">P：操作パネル · V：一人称／三人称 · Esc：マウス固定解除 · R：中央へ · Shift長押し：ダッシュ<br>寸法の一部と運行は再現用の近似です。 · v0.2.0</p>
 </aside>
 
 <div id="rideControls" hidden><span id="rideStatus" role="status"></span><button id="muteRide" aria-pressed="false" hidden>消音</button><small id="rideKeys" hidden></small></div>
@@ -84586,6 +84586,49 @@ function buildExpressScenery(T,scene){
   const root=new T.Group(), colliders=[],sections=[];
   root.name='葛西臨海公園・荒川放水路橋りょう';root.visible=false;scene.add(root);
   const both=[-1,1], center=-2040, A=2970, B=3816, mid=-5.05, river=-17.6;
+  // JR East's three levels, opposed stair mouths, single bank of gates,
+  // and marine décor. The section heights, openings and exit path here
+  // are game dimensions; no surveyed elevations are available.
+  // https://www.jreast.co.jp/estation/stations/img/floormap/0424_1f-3f.png
+  // https://www.jreast.co.jp/chiba/news/pdf/pre1704_bsl.pdf (p.1)
+  const hall=-5.82, ground=-11.64, street=-28;
+  const topZ=30, footZ=17, upperHalf=1.60, exitX=-12, footX=-25;
+  const tread=.3125, rise=-hall/36, landing=1.75, halfRun=18*tread;
+  const lobbyBlocks=[], exitRails=[-5.4,-2.15,2.15,5.4];
+  const engineRadius=.23;
+  const clip=(a,b,c)=>Math.max(b,Math.min(c,a));
+  const drop=t=>-rise*(clip(t/tread,0,18)+clip((t-halfRun-landing)/tread,0,18));
+  function hallBlock(x,d,w,l){lobbyBlocks.push({x,d,w:w/2+engineRadius,l:l/2+engineRadius});}
+  function platformSolid(x,z){
+    return x>4.94||Math.abs(z-center)>130||(x< -4.92&&Math.abs(z-center)>104)||colliders.some(o=>
+      x>o.minX-engineRadius && x<o.maxX+engineRadius && z>o.minZ-engineRadius && z<o.maxZ+engineRadius);
+  }
+  // Traverse only adjacent surfaces. At a shared X/Z under a platform,
+  // the previous support plane chooses the level, never a teleport trigger.
+  // Zero means ordinary platform/train contact, null means a blocked step.
+  function surface(x,z,prior=0){
+    const d=z-center,a=Math.abs(d);
+    let y;
+    if(a>footZ&&a<topZ&&Math.abs(x)<upperHalf){
+      if(Math.abs(x)>upperHalf-.32 || (d<0&&x>.38))return null;
+      y=drop(topZ-a);
+    }else if(prior>-.14)return 0;
+    else if(x>=exitX&&x<=5.5-engineRadius&&a<=footZ){
+      if(a>footZ-engineRadius&&(Math.abs(x)>upperHalf-.32||(d<0&&x>.38)))return null;
+      if(x<exitX+.32&&(a>5.08||exitRails.some(r=>Math.abs(r-d)<.32)))return null;
+      if(lobbyBlocks.some(b=>Math.abs(x-b.x)<b.w&&Math.abs(d-b.d)<b.l))return null;
+      y=hall;
+    }else if(x<exitX&&x>footX&&a<5.4){
+      if(exitRails.some(r=>Math.abs(r-d)<.32))return null;
+      y=hall+drop(exitX-x);
+    }else if(x<=footX&&x>=street&&a<=5){
+      if(x>footX-.32&&exitRails.some(r=>Math.abs(r-d)<.32))return null;
+      y=ground;
+    }
+    else return null;
+    return Math.abs(y-prior)<.15?y:null;
+  }
+  const walk={surface,platformSolid,center,street,hall,ground,topZ,footZ,exitX,footX};
   let seed=9061;
   const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
   const pick=a=>a[Math.floor(rnd()*a.length)];
@@ -84621,6 +84664,18 @@ function buildExpressScenery(T,scene){
     batch.clear();root.add(g);sections.push({g,from,to,service,range});return g;
   }
   function obstacle(x,z,w,d){colliders.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2});}
+  // Subtract both stair shafts from the elevated track slab and platform:
+  // splitting only the decorative tiles leaves a solid ceiling at eye level.
+  function piercedDeck(left,right,y,h,z0,z1,shift,m){
+    const cuts=[z0,...[-topZ,-16,16,topZ].map(d=>center+d).filter(z=>z>z0&&z<z1),z1];
+    for(let i=1;i<cuts.length;i++){
+      const z=(cuts[i]+cuts[i-1])/2,d=cuts[i]-cuts[i-1],a=Math.abs(z-center);
+      if(a>=16&&a<topZ){
+        const l=shift-upperHalf,r=shift+upperHalf;
+        box((l+left)/2,y,z,l-left,h,d,gray,m);box((right+r)/2,y,z,right-r,h,d,gray,m);
+      }else box((left+right)/2,y,z,right-left,h,d,gray,m);
+    }
+  }
   // Only the near rail and its passengers stay fixed. The station and its
   // other three tracks follow the selected path between a pair of turnouts.
   function road(a,b,x,u){
@@ -84660,7 +84715,8 @@ function buildExpressScenery(T,scene){
       road(a,b,k.l,h.l);road(a,b,k.r,h.r);
       if(island){road(a,b,k.u,h.u);road(a,b,k.v,h.v);}
       const left=Math.min(k.L,h.L),right=Math.max(k.R,h.R);
-      box((left+right)/2,-1.875,z,right-left,.76,step,bridge?steel:gray);
+      if(island&&Math.abs(z-center)<40) piercedDeck(left,right,-1.875,.76,-b,-a,express?4.8:0,plain);
+      else box((left+right)/2,-1.875,z,right-left,.76,step,bridge?steel:gray);
       for(const side of ['L','R']){
         const x=k[side],u=h[side],w=bridge?.15:.19;
         rod(x,bridge?-.78:-.69,-a,u,bridge?-.78:-.69,-b,w,bridge?steel:gray,plain,bridge?1.38:1.62);
@@ -84669,7 +84725,7 @@ function buildExpressScenery(T,scene){
       }
       if(i%3===0){
         const w=k.R-k.L,c=(k.L+k.R)/2;
-        if(!bridge){
+        if(!bridge&&Math.abs(-a-center)>33){
           box(c,-7.14,-a,Math.min(7.8,w*.6),10.1,2.4,gray);
           box(c,-2.96,-a,w*.91,1.53,3.25,gray);
         }
@@ -84760,10 +84816,10 @@ function buildExpressScenery(T,scene){
     p.set(x,y,z);sz.set(d,w,1);
     q.setFromEuler(new T.Euler(-Math.PI/2,0,dir*Math.PI/2));put(0xffffff,mat,face);
   }
-  box(0,-.723,center,11,1.43,264,gray,station);
+  piercedDeck(-5.5,5.5,-.723,1.43,center-132,center+132,0,station);
   for(let i=0;i<132;i++){
     const z=center-131+2*i;
-    for(const x of [-3.2,0,3.2])box(x,-.007,z,3.185,.014,1.986,pick([0x948e82,0x968f84,0x97938c,0x8f8b83]),station);
+    for(const x of [-3.2,0,3.2])if(x!==0||Math.abs(z-center)<16||Math.abs(z-center)>topZ)box(x,-.007,z,3.185,.014,1.986,pick([0x948e82,0x968f84,0x97938c,0x8f8b83]),station);
   }
   for(const s of both){
     const info=nameboard(s),back=nameboard(-s);
@@ -84830,24 +84886,232 @@ function buildExpressScenery(T,scene){
       }
     }
     for(let i=-4;i<=4;i++){
-      const z=center+4+i*24,x=s*2.07;
+      const z=center+(i===0?12:4+i*24),x=s*2.07;
       stand(x,z,1.66,s,info);
       obstacle(x,z,.23,3.16);
     }
   }
-  // Two stair wells recessed into the slab are represented by enclosures.
-  for(const dir of both){
-    const z=center+dir*28;
-    obstacle(0,z,3.1,9.2);
-    box(0,.61,z,3.08,1.22,9.17,0x347084,station);
-    for(const s of both){
-      sign(mural,s*1.547,.646,z,9.12,1.025,s);
-      box(s*1.50,1.25,z,.123,.12,9.27,white,metal);
-      sign(exit,0,2.75,z+4.62*s,1.8,.45,s,true);
-      for(const t of both)box(t*.68,3.47,z+4.62*s,.038,1.02,.042,steel);
+  // Upper stair halls: an original sea-gradient mosaic, open wells,
+  // handrails, tactile paving, and a separate escalator on the Tokyo side.
+  const guide=(title,en,warning=false)=>label(title,896,164,(c,print)=>{
+    c.fillStyle=warning?'#ffcd35':'#173447';c.fillRect(0,0,896,164);
+    print(title,448,56,72,warning?'#142432':'#fff','700',832);
+    print(en,448,128,37,warning?'#2f3a40':'#91dadd','500',840);
+  });
+  const forPark=guide('↑  出口   臨海公園','Exit   ·   Seaside Park',true);
+  const toTrack=guide('↑  京葉線・武蔵野線','Keiyō Line   ·   Musashino Line');
+  const forLobby=guide('↓  改札口  ・  出口','Ticket Gates  /  Exit',true);
+  const ticket=guide('きっぷうりば','Tickets');
+  const locker=guide('コインロッカー','Coin Lockers');
+  const toilets=guide('お手洗い','Restrooms');
+  const elevator=guide('エレベーター','Elevator');
+  const stopName=guide(N.kasai.ja+'駅',N.kasai.en+' Station');
+  const trim=0x315969, amber=0xf7c53c, jade=0x1b847d, ink=0x20313c;
+  const wall=0xe4e7de, stone=0xc4c6bd, rail=0xd1d8d7;
+  const glass=new T.MeshBasicMaterial({color:0x89c0c7,transparent:true,opacity:.24,depthWrite:false});
+  function hanging(mat,x,y,z,w,h,dir,front=false,roof=3.93){
+    box(x,y,z,front?w+.06:.09,h+.06,front?.09:w+.06,ink,station);
+    for(const s of both)box(x+(front?s*w*.37:0),(y+h*.5+roof)*.5,z+(front?0:s*w*.37),.032,roof-y-h*.5,.032,steel,metal);
+    sign(mat,x+(front?0:dir*.048),y,z+(front?dir*.048:0),w,h,dir,front);
+  }
+  const tile=(x,y,z,w,d)=>box(x,y+.009,z,w,.018,d,amber,station);
+  // A continuous collision slope under two sets of 18 individually nosed
+  // treads and a flat landing. The same 13 m section is used at both levels.
+  function stairs(upper,dir,l,r,mechanical=false){
+    const y0=upper?0:hall, span=r-l, mid=(r+l)*.5;
+    const xyz=(u,y,v)=>upper?[v,y0+y,center+dir*(topZ-u)]:[exitX-u,y0+y,center+v];
+    const slab=(u,top,v,d,h,w,c,m=station)=>box(...xyz(u,top-h*.5,v),upper?w:d,h,upper?d:w,c,m);
+    const hand=(a,b,v,height,size,c,m)=>rod(...xyz(a,drop(a)+height,v),...xyz(b,drop(b)+height,v),size,c,m);
+    const joints=[0,halfRun,halfRun+landing,topZ-footZ];
+    for(let k=0;k<3;k++){
+      const a=joints[k],b=joints[k+1];
+      if(k===1)slab((a+b)*.5,drop(a),mid,b-a,.32,span,stone);
+      else for(let j=0;j<18;j++){
+        const u=a+j*tread,h=drop(u+tread*.5),lip=j===0||j===17;
+        slab(u+tread*.5,h,mid,tread,.31,span,mechanical?0x62696a:j%2?0xc3c4b9:0xbabbb2);
+        slab(u+tread-.035,h+.008,mid,.056,.017,span-.024,mechanical||lip?amber:0x495f68);
+        if(!upper&&j%3===1)slab(u+tread+.004,h-.033,mid,.008,.098,span-.02,[0x35938e,0x3482a4,0x5485b2][j%7%3]);
+        if(mechanical)for(const side of [l+.035,r-.035])slab(u+tread*.5,h+.005,side,tread,.011,.035,amber);
+      }
+      // Tilt the support structure under the stairs, never above the tread.
+      const g=xyz(a,drop(a)-.23,mid),e=xyz(b,drop(b)-.23,mid);
+      const dz=e[2]-g[2],dx=e[0]-g[0],dy=e[1]-g[1];
+      p.set((g[0]+e[0])/2,(g[1]+e[1])/2,(g[2]+e[2])/2);
+      if(upper){sz.set(span,.23,Math.hypot(dy,dz));q.setFromAxisAngle(new T.Vector3(1,0,0),-Math.atan2(dy,dz));}
+      else {sz.set(Math.hypot(dy,dx),.23,span);q.setFromAxisAngle(new T.Vector3(0,0,1),Math.atan2(dy,dx));}
+      put(trim,station);
+      for(const v of [l+.055,r-.055]){
+        for(let j=0;j<(k===1?1:5);j++){
+          const u=a+(b-a)*j/(k===1?1:5);
+          slab(u,drop(u)+.91,v,.06,1.06,.06,trim,metal);
+        }
+        hand(a,b,v,.92,mechanical?.107:.058,mechanical?ink:rail,metal);
+        hand(a,b,v,.67,.036,mechanical?ink:rail,metal);
+        if(mechanical)hand(a,b,v,.35,.31,steel,station);
+      }
     }
-    box(0,1.23,z,2.84,.045,9.07,0x233844);
-    for(let i=0;i<4;i++)box(0,1.255,z+dir*(4.39-i*.36),2.62,.035,.046,0xebe2ae);
+    for(const v of [l+.055,r-.055])slab(13,drop(13)+.91,v,.061,.98,.061,trim,metal);
+  }
+  for(const s of both){
+    const c=center+s*23;
+    stairs(true,s,-1.6,s<0?.66:1.6);
+    if(s<0){
+      stairs(true,s,.66,1.6,true);
+      obstacle(1.13,center+s*topZ,.94,.12);
+    }
+    for(const side of both){
+      const x=side*upperHalf;
+      obstacle(x,c,.115,14);
+      hallBlock(x,s*16.5,.115,1);
+      box(x,(hall+1.12)/2,c,.115,1.12-hall,14,wall,station);
+      box(x,1.14,c,.139,.069,14.04,rail,metal);
+      sign(mural,x+side*.061,.61,c,13.93,.97,side);
+      for(let j=0;j<2;j++){
+        const z=center+s*(19.5+j*7);
+        sign(mural,x-side*.061,-1.09,z,6.98,1.55,-side);
+        sign(mural,x-side*.061,-3.22,z,6.98,1.55,-side);
+        box(x-side*.069,-.18,z,.041,.082,6.97,0xc4f1ec,glow);
+      }
+      for(let j=0;j<7;j++)box(x+side*.063,.53,c-6.95+j*2,.058,1.16,.044,rail,metal);
+    }
+    obstacle(0,center+16*s,3.21,.14);
+    box(0,-.16,center+s*16,3.2,2.51,.133,blue,station);
+    sign(mural,0,.543,center+s*15.93,3.15,1.031,-s,true);
+    box(0,1.13,center+s*16,3.24,.094,.145,rail,metal);
+    hanging(forLobby,0,2.77,center+s*topZ,2.84,.52,s,true);
+    hanging(toTrack,0,hall+2.72,center+s*15.6,2.8,.51,-s,true,-2.34);
+    const arrow=guide((s===1?'←':'→')+'  改札口','Ticket Gates  /  Exit',true);
+    // Upon arriving from +Z the park (-X) is to the left; reverse at -Z.
+    hanging(arrow,0,hall+2.67,center+s*6.08,2.8,.51,s,true,-2.34);
+    tile(0,0,center+s*30.62,3.1,.32);
+    tile(0,0,center+s*31.18,8.95,.24);
+    tile(0,hall,center+s*16.46,3.14,.33);
+    tile(0,hall,center+s*15.94,.255,.875);
+    for(const x of [-3.2,3.2]){
+      hanging(exit,x,2.8,center+s*34,1.7,.43,s,true);
+      for(const a of [51,77,97])hanging(forLobby,x,2.8,center+s*a,2.12,.385,s,true);
+    }
+  }
+  // The lift and the other equipment are architectural landmarks; the
+  // shared walking surface uses the stairs and does not require a button.
+  obstacle(0,center,2.44,3.22);
+  box(0,1.63,center,2.44,3.26,3.22,stone,station);
+  for(const s of both){
+    box(0,1.123,center+s*1.623,1.41,2.245,.044,steel,metal);
+    for(const t of both)box(t*.325,1.08,center+s*1.65,.639,2.16,.037,rail,metal);
+    sign(elevator,0,2.651,center+s*1.617,2.11,.38,s,true);
+    sign(mural,s*1.225,1.52,center,3.18,.88,s);
+  }
+  // 2F ticket hall, seaward clerestory, original marine-themed terrazzo,
+  // rest space, a bank of lockers, ticket dispensers and a staffed window.
+  box(-3.25,hall-.245,center,17.5,.49,34,0xa8aba7,station);
+  for(let i=0;i<17;i++)for(let j=0;j<34;j++)
+    box(-11.46+i*1.025,hall-.003,center-16.5+j,1.018,.017,.991,
+      (i+j)%9===0?0xb0cad0:(i+j)%2?0xd6d7ce:0xd7d9d1,station);
+  box(5.62,hall+1.78,center,.24,3.56,34,wall,station);
+  for(const s of both){
+    box(-6.79,hall+1.78,center+s*17.1,10.42,3.56,.2,wall,station);
+    box(3.54,hall+1.78,center+s*17.1,3.96,3.56,.2,wall,station);
+    sign(mural,-6.8,hall+1.45,center+s*16.988,10.3,1.84,-s,true);
+    sign(mural,5.491,hall+1.5,center+s*8.5,16.99,1.96,-1);
+    box(-12.09,hall+1.75,center+s*11.21,.18,3.5,11.58,0x97bec2,glass);
+    for(let j=0;j<=8;j++)box(-12.08,hall+1.75,center+s*(5.4+j*1.45),.23,3.51,.078,trim,metal);
+    for(const dy of [.265,1.13,3.25])box(-12.08,hall+dy,center+s*11.2,.22,.12,11.6,steel,metal);
+    for(const d of [6.3,14.65])for(const x of [-8.52,3.81]){
+      box(x,hall+1.8,center+d*s,.78,3.6,.78,stone,station);
+      box(x,hall+.43,center+d*s,.818,.86,.818,blue,station);
+      box(x,hall+1.494,center+d*s,.823,.21,.823,0x75ccb9,station);
+      hallBlock(x,d*s,.82,.82);
+      box(x,hall-3.014,center+d*s,.881,5.683,.881,stone,station);
+    }
+    // Closed ends of the gate bank separate the public and paid zones.
+    box(-6,hall+1.758,center+s*10.945,.38,3.516,12.09,wall,station);
+    hallBlock(-6,s*10.945,.38,12.09);
+    sign(mural,-5.804,hall+1.35,center+s*10.95,12.04,1.677,1);
+    tile(-2.13,hall,center+s*7.69,.26,15.52);
+    tile(-1.06,hall,center+s*15.42,2.38,.24);
+    // Two long seat pads and a painted back at the inland wall.
+    box(4.89,hall+.421,center+s*9.815,.65,.177,4.93,0xa37d59,station);
+    box(5.235,hall+.78,center+s*9.815,.12,.55,4.93,0x296b7c,station);
+    for(let i=0;i<5;i++)box(4.87,hall+.237,center+s*(7.64+i*1.08),.47,.47,.085,steel,metal);
+    hallBlock(4.89,s*9.815,.65,4.93);
+  }
+  for(const x of [-10,-3.8,2.05]){
+    for(let i=0;i<7;i++){
+      const z=center-14.4+i*4.8;
+      if(x===2.05&&Math.abs(z-center)>14)continue;
+      box(x,-2.403,z,.389,.115,3.7,steel,metal);box(x,-2.482,z,.28,.046,3.56,0xeafff8,glow);
+    }
+  }
+  tile(-7.102,hall,center,9.772,.28);
+  for(const d of [-4.84,-3.5,-2.16,-.82,.82,2.16,3.5,4.84]){
+    box(-6,hall+.43,center+d,1.736,.86,.33,steel,metal);
+    box(-6,hall+.849,center+d,1.812,.141,.355,ink,station);
+    box(-6,hall+.277,center+d,1.783,.106,.354,jade,station);
+    for(const f of both){
+      box(-6+f*.719,hall+.934,center+d,.306,.06,.295,0x498ac0,glow);
+      box(-6+f*.883,hall+.705,center+d,.04,.182,.23,0x4ed377,glow);
+      box(-6+f*.888,hall+.51,center+d,.035,.046,.219,ink,station);
+      box(-6+f*.253,hall+.66,center+d,.146,.289,.371,ink,station);
+    }
+    hallBlock(-6,d,1.81,.37);
+  }
+  hanging(forPark,-5.15,hall+2.734,center,4.05,.744,1,false,-2.31);
+  hanging(toTrack,-6.83,hall+2.734,center,4.05,.744,-1,false,-2.31);
+  for(let i=0;i<4;i++){
+    const d=-6.33-i*1.07;
+    box(-6.519,hall+.904,center+d,.712,1.8,1.035,0x607a82,station);
+    box(-6.896,hall+1.348,center+d,.062,.586,.806,ink,station);
+    box(-6.934,hall+1.368,center+d,.028,.424,.689,0xbde5cc,glow);
+    box(-6.947,hall+.898,center+d,.114,.17,.924,jade,station);
+    box(-6.981,hall+.674,center+d,.136,.134,.388,ink,metal);
+    hallBlock(-6.735,d,.64,1.03);
+  }
+  sign(ticket,-6.197,hall+2.673,center-7.94,3.97,.73,-1);
+  for(let i=0;i<10;i++)for(let j=0;j<4;j++){
+    const d=6.71+i*.457;
+    box(-6.526,hall+.34+j*.455,center+d,.686,.449,.449,j%2?0x98baba:0x6499a8,station);
+    box(-6.884,hall+.35+j*.455,center+d+.157,.042,.164,.047,ink,metal);
+  }
+  hallBlock(-6.549,8.762,.73,4.625);
+  sign(locker,-6.197,hall+2.597,center+8.78,3.976,.726,-1);
+  sign(toilets,5.48,hall+2.664,center-9,3.63,.667,-1);
+  for(const s of both){
+    const z=center+1.36*s;
+    box(5.133,hall+1.671,z,.73,3.342,2.72,stone,station);
+    box(4.74,hall+1.145,z,.083,2.286,1.85,0xb8c5c7,metal);
+    box(4.684,hall+1.145,z,.044,2.286,.037,steel,metal);
+  }
+  hallBlock(5.11,0,.89,5.44);
+  sign(elevator,4.749,hall+2.623,center,2.63,.479,-1);
+  // Ground-level fan of exit stairs facing the park; the centre channel
+  // is uninterrupted for keyboard, touch and returning walkers.
+  for(let i=1;i<exitRails.length;i++)stairs(false,0,exitRails[i-1],exitRails[i]);
+  box(-18.5,-2.467,center,13.48,.531,11.97,wall,station);
+  for(let j=0;j<4;j++){
+    box(-13.64-j*3.25,-2.77,center,.173,.08,10.89,0xf6fff4,glow);
+    for(const s of both)box(-13.64-j*3.25,-7.121,center+s*5.541,.19,9.036,.23,steel,metal);
+  }
+  hanging(forPark,-11.72,hall+2.558,center,3.314,.606,1,false,-2.30);
+  for(const s of both){
+    const z=center+s*5.584;
+    box(-18.5,-7.164,z,13.19,8.883,.139,0x9badbf,glass);
+    box(-18.5,-9.941,z,13.19,3.398,.166,blue,station);
+    sign(mural,-18.505,-9.121,z-s*.089,13.07,1.72,-s,true);
+    box(-19.42,-2.281,center+s*5.94,11.59,.79,.252,blue,metal);
+    for(const x of [-25.43,-27.74])box(x,ground+.45,center+s*5.378,.08,.91,.084,rail,metal);
+    for(const h of [.47,.91])box(-26.585,ground+h,center+s*5.378,2.37,.052,.057,rail,metal);
+  }
+  box(-26.5,ground-.031,center,3,.081,10.846,0xbfc4c1,station);
+  tile(-26.54,ground,center,2.919,.24);
+  box(-25.101,-5.071,center,.384,5.327,11.482,blue,station);
+  for(let k=0;k<4;k++)box(-25.307,-3.095-k*.266,center,.052,.093,11.474,0x93d8d0,metal);
+  sign(stopName,-25.303,-5.957,center,9.843,1.804,-1);
+  sign(forPark,-24.902,-6.335,center,6.832,1.25,1);
+  for(const s of both){
+    for(const x of [-25.07,-18.64])box(x,-7.07,center+s*5.693,.386,9.08,.352,blue,station);
+    for(const x of [-10,1.5])for(let j=0;j<5;j++)
+      box(x,ground+2.785,center+s*(14+j*4.27),.866,5.57,.908,stone,station);
   }
   for(const dz of [-87,-53,-9,9,53,87]){
     const z=center+dz;obstacle(0,z,1.49,3.57);
@@ -84878,21 +85142,25 @@ function buildExpressScenery(T,scene){
     for(let t=-d/2+2;t<d/2;t+=3.72)box(x-side*(w*.5+.057),h*.5-11.63,z+t,.139,h,.224,wall);
   }
   for(const [a,b] of [[1340,1650],[1650,1960],[1960,2270],[2270,2580],[2580,A],[B,4200]]){
-    box(0,-12.3,-(a+b)/2,1120,1.32,b-a,0x657a55);
+    // The park supplies its own land and sea. Do not fill its water with
+    // legacy grass, trees, a road, lamp posts or the old western apartment row.
+    const lo=Math.max(a,1710),hi=Math.min(b,2380);
+    if(lo<hi){
+      box((560+street)/2,-12.3,-(lo+hi)/2,560-street,1.32,hi-lo,0x657a55);
+      if(a<lo)box(0,-12.3,-(a+lo)/2,1120,1.32,lo-a,0x657a55);
+      if(b>hi)box(0,-12.3,-(hi+b)/2,1120,1.32,b-hi,0x657a55);
+    }else box(0,-12.3,-(a+b)/2,1120,1.32,b-a,0x657a55);
     for(let d=a+5;d<b-5;d+=7){
-      tree(-23-rnd()*15,-d,6+rnd()*10);tree(22+rnd()*12,-d,5+rnd()*10);
-      for(let j=0;j<3;j++)tree(-55-rnd()*128,-d+rnd()*8,7+rnd()*11);
+      tree(22+rnd()*12,-d,5+rnd()*10);
+      if(d<1690||d>2400){
+        tree(-23-rnd()*15,-d,6+rnd()*10);
+        for(let j=0;j<3;j++)tree(-55-rnd()*128,-d+rnd()*8,7+rnd()*11);
+      }else if(Math.abs(d+center)>39)tree(-21-rnd()*3,-d,5+rnd()*5);
     }
     for(let d=a+19;d<b-14;d+=35){
       building(96+rnd()*24,-d,26,21+rnd()*9,13+rnd()*49);
       building(149+rnd()*47,-d-3,24,27,20+rnd()*47);
-      if(a>2300)building(-87-rnd()*27,-d,28,27,14+rnd()*9);
-    }
-    if(a>=1650&&a<2300){
-      box(-49,-11.56,-(a+b)/2,8,.18,b-a,0x99978b);
-      for(let i=a+7;i<b;i+=14){
-        box(-45,-8.2,-i,.128,6.8,.128,steel);box(-45,-4.78,-i,.48,.21,.48,0xffefc1,glow);
-      }
+      if(d>2400)building(-87-rnd()*27,-d,28,27,14+rnd()*9);
     }
     finish('葛西臨海公園・街区と緑地 '+a,a,b);
   }
@@ -85086,7 +85354,7 @@ function buildExpressScenery(T,scene){
       lanes[i].position.y=distance>A-100&&distance<B+100?-3.27:-3.79;
     }
   }
-  return {root,update,colliders};
+  return {root,update,colliders,walk};
 }
 function makeEstuary(T,rnd,direction){
   const signal=new Uint8Array(256*256*2);
@@ -85143,6 +85411,838 @@ function makeEstuary(T,rnd,direction){
 return {buildExpressScenery:buildExpressScenery};
 })();
 const __m17=(()=>{
+// 上舞浜臨海公園 — original, walkable interpretation. Units are world metres.
+// The published park plan (Aug 2026) and promenade, lawn and dome photographs:
+// https://www.tokyo-park.or.jp/park/kasairinkai/
+// https://www.city.edogawa.tokyo.jp/foreign/yumei/kasairinkai.html
+// https://kasaikaihinpark.com/
+// Station/fountain → promenade → lookout → shore, wheel to the west, aquarium
+// and two bird ponds to the east. The 75 m facade, 21 m dome and existing
+// 117 m wheel are anchors, not a survey. Footpaths, grades, stair, crossing,
+// west beach and buildings are compressed or interpreted for the game.
+// No downloaded image is included. Textures here are only paint on geometry.
+function buildPark(T,scene){
+  const root=new T.Group(), Y=-11.64, Z=-2040, PI=Math.PI, TAU=2*PI;
+  root.name='上舞浜臨海公園';root.visible=false;
+  // Local coordinates d: distance from station toward bay; u: right/west.
+  root.position.set(0,Y,Z);root.rotation.y=PI;scene.add(root);
+  let seed=3723;
+  function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
+  const choose=values=>values[Math.floor(random()*values.length)];
+  const clamp=t=>Math.min(1,Math.max(0,t));
+  function ease(t){t=clamp(t);return t*t*(3-2*t);}
+  const sq=t=>t*t, signs=[-1,1];
+  const hill=(d,u)=>3.4*ease((d-235)/65)*ease((466-d)/123)*ease((108-Math.abs(u))/53);
+  const beach=(d,u)=>sq((d-680)/74)+sq((u-85)/189);
+  function floor(x,z){
+    const d=-x,u=Z-z;
+    if(d>607)return Y-1.06*ease((d-621)/122);
+    if(d>508)return Y;
+    if(d>301&&d<328.5&&u> -37.5&&u< -3.6&&(d>321.5||Math.abs(u+22)<2.3))
+      return Y+3.4+5.2*clamp((d-301)/20.5);
+    return Y+hill(d,u);
+  }
+  // Only inspect shapes in a visitor's cell; players can walk on grass.
+  const bins=new Map(), key=(d,u)=>Math.floor(d/12)*128+Math.floor(u/12);
+  function obstacle(d,u,w,l,oval=false){
+    const a=w/2+.27,b=l/2+.27;
+    for(let i=Math.floor((d-a)/12);i<=Math.floor((d+a)/12);i++)
+      for(let j=Math.floor((u-b)/12);j<=Math.floor((u+b)/12);j++){
+        const k=i*128+j;
+        if(!bins.has(k))bins.set(k,[]);
+        bins.get(k).push({d,u,a,b,oval});
+      }
+  }
+  function blocked(d,u){
+    const group=bins.get(key(d,u));
+    if(group)for(const o of group){
+      const x=d-o.d,y=u-o.u;
+      if(o.oval?sq(x/o.a)+sq(y/o.b)<1:Math.abs(x)<o.a&&Math.abs(y)<o.b)return true;
+    }
+    return false;
+  }
+  function solid(x,z){
+    const d=-x,u=Z-z;
+    if(d<=28)return Math.abs(u)>5;
+    if(d<28.6&&Math.abs(u)>5)return true;
+    if(u< -328.7||u>338.7)return true;
+    if(d>507.2){
+      if(d<=621&&Math.abs(u-85)<3.46)return false;
+      if(d<=618||beach(d,u)>.962)return true;
+    }
+    return blocked(d,u);
+  }
+  function location(x,z){
+    const d=-x,u=Z-z;
+    if(d>618)return '西なぎさ';
+    if(d>507)return 'なぎさ橋';
+    if(d>460)return '海辺の遊歩道';
+    if(u< -190&&d>160)return '鳥類園';
+    if(u< -52&&d>135&&d<370)return '水族園前';
+    if(u>140&&d<238)return '大観覧車前';
+    if(u>64&&d<265)return '芝生広場';
+    if(d<86&&Math.abs(u)<45)return '駅前噴水広場';
+    if(d>298&&d<330&&Math.abs(u)<39)return floor(x,z)>Y+8?'ガラス展望室':'展望レストハウス';
+    if(d>240)return u>80?'汐風の広場':'展望広場';
+    return Math.abs(u)<22?'中央園路':'上舞浜臨海公園';
+  }
+
+  const cube=new T.BoxGeometry(), ico=new T.IcosahedronGeometry(1,0), pole=new T.CylinderGeometry(1,1,1,8);
+  const disc=new T.CylinderGeometry(1,1,1,48),plane=new T.PlaneGeometry();
+  const stone=new T.MeshLambertMaterial({name:'園路・花崗岩',emissive:0x0c0f12});
+  const leaf=new T.MeshLambertMaterial({name:'常緑樹・芝生',emissive:0x060c0b});
+  const metal=new T.MeshStandardMaterial({name:'海風の当たる鋼材',metalness:.34,roughness:.47});
+  const glass=new T.MeshStandardMaterial({name:'展望室の合わせガラス',transparent:true,opacity:.3,
+    depthWrite:false,side:T.DoubleSide,roughness:.14,metalness:.25});
+  glass.forceSinglePass=true;
+  const lamp=new T.MeshBasicMaterial({name:'園灯・足元灯'});
+  const water=new T.MeshStandardMaterial({name:'水盤・池',roughness:.2,metalness:.23});
+  const grey=0xa8aaa6, dark=0x424d50, pine=0x285250, ivory=0xece7db;
+  const batches=new Map(),parts=[],p=new T.Vector3(),s=new T.Vector3(),q=new T.Quaternion(),
+        M=new T.Matrix4(),tint=new T.Color(),up=new T.Vector3(0,1,0);
+  function place(c,m=stone,g=cube){
+    const id=g.id+':'+m.id;
+    if(!batches.has(id))batches.set(id,{g,m,a:[],b:[]});
+    const {a,b}=batches.get(id);
+    M.compose(p,q,s).toArray(a,a.length);tint.set(c).toArray(b,b.length);
+  }
+  function box(d,y,u,w,h,l,c,m,g,angle=0){
+    p.set(d,y,u);s.set(w,h,l);q.setFromAxisAngle(up,angle);place(c,m,g);
+  }
+  function line(a,b,width,color,material,shape=cube,depth=width){
+    p.set(b[0]-a[0],b[1]-a[1],b[2]-a[2]);
+    s.set(width,p.length(),depth);q.setFromUnitVectors(up,p.normalize());
+    p.set((b[0]+a[0])/2,(b[1]+a[1])/2,(b[2]+a[2])/2);place(color,material,shape);
+  }
+  function finish(name,d,u,r){
+    const group=new T.Group();group.name=name;
+    for(const {g,m,a,b} of batches.values()){
+      const mesh=new T.InstancedMesh(g,m,b.length/3);
+      mesh.instanceMatrix.array.set(a);mesh.instanceColor=new T.InstancedBufferAttribute(new Float32Array(b),3);
+      mesh.computeBoundingSphere();group.add(mesh);
+    }
+    batches.clear();root.add(group);parts.push({group,d,u,r});return group;
+  }
+  function add(g,m,name,d=0,y=0,u=0,parent=root){
+    const mesh=new T.Mesh(g,m);mesh.name=name;mesh.position.set(d,y,u);parent.add(mesh);return mesh;
+  }
+  function canvas(w,h){
+    if(typeof document==='undefined')return null;
+    const cv=document.createElement('canvas');cv.width=w;cv.height=h;return cv.getContext('2d');
+  }
+  function texture(c){
+    const tex=new T.CanvasTexture(c.canvas);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;return tex;
+  }
+  // Ground paint is one continuous mesh over the shared physical height field.
+  // Draw a metre-space plan once. Fine paving detail uses a tiled second UV.
+  const ground=canvas(1536,2048),illumination=canvas(768,1024);
+  illumination?.scale(768/480,1024/670);illumination?.translate(-28,330);
+  function glow(d,u,r,warm='#ffba61'){
+    if(!illumination)return;
+    const g=illumination.createRadialGradient(d,u,.1,d,u,r);
+    g.addColorStop(0,warm);g.addColorStop(.27,warm+'d3');g.addColorStop(.68,warm+'64');
+    g.addColorStop(1,warm+'00');illumination.fillStyle=g;illumination.fillRect(d-r,u-r,r*2,r*2);
+  }
+  if(illumination){illumination.fillStyle='#000';illumination.fillRect(28,-330,480,670);}
+  glow(60,0,22,'#72defa');glow(325,0,18,'#ffe09d');glow(300,-22,9);
+  glow(113,202,23,'#ea957f');glow(206,-104,16,'#66b7c2');
+  for(let i=-4;i<=4;i++)glow(325,i*8,10,'#fcdbaa');
+  ground?.scale(1536/480,2048/670);ground?.translate(-28,330);
+  function ellipse(d,u,a,b,color,angle=0){
+    if(!ground)return;
+    ground.beginPath();ground.ellipse(d,u,a,b,angle,0,TAU);ground.fillStyle=color;ground.fill();
+  }
+  function rect(d,u,a,b,color){
+    if(ground){ground.fillStyle=color;ground.fillRect(d-a/2,u-b/2,a,b);}
+  }
+  const paths=[];
+  function path(width,points,color='#c6bba4'){
+    for(let j=1;j<points.length;j++)paths.push([points[j-1],points[j],width/2]);
+    if(!ground)return;
+    ground.lineCap='round';ground.lineJoin='round';
+    ground.beginPath();ground.moveTo(...points[0]);
+    for(let i=1;i<points.length;i++)ground.lineTo(...points[i]);
+    for(const [w,c] of [[width+.86,'#aca990'],[width+.46,'#e6deca'],[width,color]]){
+      ground.strokeStyle=c;ground.lineWidth=w;ground.stroke();
+    }
+  }
+  function onPath(d,u,border=1){
+    for(const [[x,y],[xx,yy],w] of paths){
+      const a=xx-x,b=yy-y,t=clamp(((d-x)*a+(u-y)*b)/(a*a+b*b));
+      if(sq(d-x-a*t)+sq(u-y-b*t)<sq(w+border))return true;
+    }
+    return false;
+  }
+  function shade(d,u,a,b,opacity=.4){
+    if(!ground)return;
+    ground.save();ground.translate(d,u);ground.scale(a,b);
+    const g=ground.createRadialGradient(0,0,.1,0,0,1);
+    g.addColorStop(0,'rgba(25,36,32,'+opacity+')');g.addColorStop(1,'rgba(25,36,32,0)');
+    ground.fillStyle=g;ground.fillRect(-1,-1,2,2);ground.restore();
+  }
+  rect(268,5,480,670,'#789552');
+  for(let i=0;i<8000;i++){
+    const r=1+random()*15;
+    ellipse(28+480*random(),670*random()-330,r,r*(.1+random()*.63),
+      choose(['#435e3220','#d8d47023','#f7e58e15','#25593716','#d4c26518']),random()*PI);
+  }
+  // Lateral paths connect independent destinations and form walking loops.
+  path(5,[[72,12],[88,46],[104,95],[124,136],[150,156],[193,164],[236,144],[280,109],[329,86],[397,85],[491,85]]);
+  path(5.5,[[153,0],[161,75],[165,109],[154,156],[116,165],[112,201],[104,254],[152,283],[239,276],[305,242],[388,194],[461,121],[491,85]]);
+  path(5,[[93,0],[100,-46],[126,-120],[148,-214],[188,-291],[286,-301],[387,-303],[437,-236],[490,-151]]);
+  path(6,[[185,0],[183,-79],[195,-119],[208,-150],[241,-179],[307,-178],[350,-143],[364,-94],[347,-52],[323,0]]);
+  path(5,[[188,-291],[201,-224],[232,-190],[294,-208],[314,-216],[359,-203],[437,-236]]);
+  path(6,[[188,13],[227,48],[266,53],[288,51],[330,49],[374,36],[422,16],[462,0]]);
+  path(6,[[209,-13],[243,-39],[293,-47],[330,-49],[374,-37],[422,-16],[462,0]]);
+  path(11,[[72,0],[285,0]]);
+  path(8,[[285,0],[325,0],[464,0],[491,0]]);
+  path(8,[[491,-305],[491,85],[491,308]]);
+  path(9,[[491,85],[508,85]]);
+  path(6,[[287,0],[291,-22],[302,-22]]);
+  for(const f of signs){
+    rect(177,f*8.82,186,4.6,'#ccbca7');rect(177,f*5.61,186,.26,'#f0ebdd');
+    for(let i=0;i<60;i++)rect(86+i*3.05,f*2.72,.12,5.4,'#a59d8e');
+  }
+  for(let i=0;i<=48;i++)rect(84+3.7*i,0,.22,.22,'#83735d');
+  rect(52,0,48,64,'#bba896');
+  for(const r of [29,27.5,24,23.3,20,19.5,16,15.25,12.4,11.7])ellipse(60,0,r,r,Number.isInteger(r)||r===12.4?'#797972':'#cabba9');
+  rect(34,0,12,12,'#c0b3a4');
+  ellipse(147,202,46,47,'#b4b097');
+  ellipse(147,202,43,44,'#cfc1ac');
+  ellipse(267,-104,60,58,'#dbd4bc');
+  rect(324,0,17,83,'#d4cfc4');
+  rect(310,-22,29,7,'#bec6c5');
+  rect(502,5,12,670,'#a7a8a0');
+
+  // Furniture: individual seat slats, cast ends, backs and a contact shadow.
+  function bench(d,u,f=1,across=false){
+    const base=hill(d,u),w=across?.65:1.92,l=across?1.92:.65;
+    function part(a,h,b,x,y,z,c,m){
+      if(across)box(d+b*f,base+h,u+a,z,y,x,c,m);
+      else box(d+a,base+h,u+b*f,x,y,z,c,m);
+    }
+    for(let i=0;i<5;i++)part(0,.46,i*.11-.22,1.92,.061,.097,i%2?0xad7342:0x8e5a32);
+    for(let i=0;i<3;i++)part(0,.61+i*.114,.287+i*.014,1.92,.095,.045,0x9e693c);
+    for(const a of [-.69,.69]){
+      part(a,.225,0,.106,.436,.385,dark,metal);part(a,.66,.254,.063,.528,.044,dark,metal);
+      part(a,.35,0,.086,.11,.61,dark,metal);part(a,.045,0,.148,.09,.61,dark,metal);
+    }
+    obstacle(d,u,w,l);shade(d,u,w,l,.48);
+  }
+  function post(d,u,h=4.6){
+    const y=hill(d,u);
+    box(d,y+h/2,u,.075,h,.075,dark,metal,pole);
+    box(d,y+.27,u,.144,.54,.144,dark,metal,pole);
+    const direction=Math.abs(u)<18?-Math.sign(u):0;
+    const v=u+direction*1.83;
+    if(direction){
+      line([d,y+h-.84,u],[d,y+h-.11,v],.044,dark,metal,pole);
+      box(d,y+h-.1,(u+v)/2,.115,.135,1.97,dark,metal);
+    }
+    box(d,y+h-.33,v,.228,.39,.228,0xffde95,lamp,pole);
+    for(const dy of [-.55,-.12])box(d,y+h+dy,v,.287,.073,.287,dark,metal,pole);
+    box(d,y+h+.01,v,.119,.222,.119,dark,metal,pole);
+    glow(d,v,9.88);
+    
+    obstacle(d,u,.21,.21);shade(d,u,.55,.55);
+  }
+  function board(d,u,top,sub,face=-1,w=2.6,y=1.64,h=.75){
+    const H=hill(d,u);
+    for(const i of signs)box(d,H+y*.5,u+i*w*.38,.07,y,.08,dark,metal);
+    box(d,H+y,u,.121,h+.06,w+.06,pine);
+    const c=canvas(768,224);
+    if(c){
+      c.fillStyle='#133e43';c.fillRect(0,0,768,224);c.fillStyle='#f4efe1';c.textAlign='center';
+      c.font='600 89px "Yu Gothic",Meiryo,sans-serif';c.fillText(top,384,110,720);
+      c.fillStyle='#bfe7dd';c.font='600 44px sans-serif';c.fillText(sub,384,185,720);
+      const mat=new T.MeshBasicMaterial({name:top,map:texture(c),toneMapped:false});
+      box(d+face*.063,H+y,u,w,h,1,0xffffff,mat,plane,face*PI/2);
+    }
+    obstacle(d,u,.14,w+.06);shade(d,u,.8,w*.68);
+  }
+
+  // Central fountain, stone joints, brass nozzles, individual moving jets.
+  shade(60,0,13,13,.63);
+  for(let i=0;i<96;i++){
+    const angle=TAU*i/96;
+    for(const r of [11.74,16.08,23.64,28.31]){
+      const a=angle+TAU/192;
+      box(60+r*Math.cos(a),.009,r*Math.sin(a),.097,.018,2*r*Math.tan(PI/96),
+        i%6?0x9c9384:0xece8d5,stone,cube,-a);
+    }
+    if(i%2===0)line([60+9.4*Math.cos(angle),.01,9.4*Math.sin(angle)],
+      [60+27.4*Math.cos(angle),.01,27.4*Math.sin(angle)],.031,0x9f8b79,stone);
+  }
+  box(60,.20,0,9.4,.4,9.4,0x746c65,stone,disc);
+  box(60,.409,0,8.79,.075,8.79,0x377889,water,disc);
+  obstacle(60,0,18.82,18.82,true);
+  for(let i=0;i<64;i++){
+    const a=TAU*i/64;
+    box(60+9.13*Math.cos(a),.46,9.13*Math.sin(a),.73,.133,.882,
+       choose([0xbdb7a8,0xa69f91,0xc9c3b7,0xbeb5a5]),stone,cube,-a);
+  }
+  const jets=[],jetBody=new T.CylinderGeometry(.5,1,1,7);
+  for(const [count,radius,h] of [[1,0,5.2],[8,1.08,3.83],[16,3.45,2.44],[34,6.21,1.37]]){
+    for(let i=0;i<count;i++){
+      const a=TAU*i/count,d=60+radius*Math.cos(a),u=radius*Math.sin(a);
+      box(d,.476,u,.099,.127,.099,0x8a7752,metal,pole);
+      box(d,.453,u,.47,.012,.47,0x8ac7d3,water,pole);
+      jets.push({d,u,h,a:a+radius,width:.073+h*.013});
+    }
+  }
+  for(const f of signs){
+    for(let i=0;i<4;i++)bench(42+i*12,18.7*f,f);
+    for(let i=0;i<3;i++)post(36+i*25,22*f);
+    for(let k=0;k<8;k++){
+      const u=f*(7.45+k*1.88);box(30.5,.39,u,.111,.78,.111,grey,stone,pole);
+      box(30.5,.695,u,.113,.086,.113,ivory,metal,pole);obstacle(30.5,u,.23,.23);
+    }
+  }
+  board(39,-9.5,'上舞浜臨海公園','KAMI-MAIHAMA   SEASIDE PARK',-1,4.1,1.36,1.03);
+  board(78,15.6,'↑ 展望広場　大観覧車 →','OBSERVATORY     ·     GIANT WHEEL',-1,3.6);
+  board(78,-15.6,'← 水族園　 鳥類園','AQUARIUM     ·     BIRD SANCTUARY',-1,3.6);
+  board(88,5.14,'↑ 上舞浜駅','KAMI-MAIHAMA STATION',1);
+  const plaza=finish('駅前噴水広場',60,0,290);
+  const jetMaterial=new T.MeshBasicMaterial({color:0xd8f3fe,transparent:true,opacity:.58,depthWrite:false});
+  // Reserve the aquarium's two arcs of seven nozzles, populated below.
+  const plume=new T.InstancedMesh(jetBody,jetMaterial,jets.length+14);
+  const drops=new T.InstancedMesh(ico,jetMaterial,(jets.length+14)*5);
+  plume.frustumCulled=drops.frustumCulled=false;
+  plume.instanceMatrix.setUsage(T.DynamicDrawUsage);drops.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  root.add(plume,drops);
+  function fountain(t){
+    q.identity();
+    jets.forEach(({d,u,h,a,width,y=.515},i)=>{
+      const height=h*(.87+.092*Math.sin(1.82*t+a)+.047*Math.sin(3.61*t+i));
+      p.set(d,y+height/2,u);s.set(width,height,width);plume.setMatrixAt(i,M.compose(p,q,s));
+      for(let j=0;j<5;j++){
+        const phase=(t*(.82+.038*(i%7))+i*.31+j*.203)%1;
+        const angle=2.4*j+i*1.78,r=.024+phase*h*.135;
+        p.set(d+Math.cos(angle)*r,y+height*(1-phase*phase),u+Math.sin(angle)*r);
+        s.set(.038,.05+phase*.127,.038);drops.setMatrixAt(i*5+j,M.compose(p,q,s));
+      }
+    });
+    plume.instanceMatrix.needsUpdate=drops.instanceMatrix.needsUpdate=true;
+  }
+
+  // Low branching coastal pines and tall avenue trees. Distinct, asymmetric
+  // crown clusters keep a recognisable silhouette even after instancing.
+  const crown=new T.IcosahedronGeometry(1,1);
+  const verts=crown.attributes.position;
+  for(let i=0;i<verts.count;i++){
+    const a=verts.getX(i),b=verts.getY(i),c=verts.getZ(i);
+    const r=1+.10*Math.cos(9*a+b)*Math.sin(10*c-a)+.052*Math.sin(14*b+c);
+    verts.setXYZ(i,a*r,b*r,c*r);
+  }
+  function tree(d,u,h,avenue=false){
+    const y=hill(d,u),w=h*(avenue?.024:.019),t=h*(avenue?.55:.53);
+    const bark=choose([0x504539,0x625647,0x615c50]),tilt=(random()-.5)*.103*h;
+    line([d,y-.17,u],[d+tilt,y+t,u],w,bark,stone,pole);
+    obstacle(d,u,w*2.4,w*2.4,true);shade(d,u,h*.57,h*.51,.5);shade(d,u,h*.095,h*.09,.65);
+    // Feathered canopy occlusion rather than hundreds of shadow casters.
+    if(avenue){
+      const z=u-Math.sign(u)*1.89;
+      shade(d+.9,z,h*.48,h*.46,.51);
+      for(let i=0;i<30;i++){
+        const t=i*2.4+d/17,r=.12*h*Math.sqrt(i/3.5);
+        ellipse(d+.81+r*Math.cos(t),z+r*Math.sin(t),h*.092,h*.075,'#18332021',t);
+      }
+    }
+    const c=choose([0x375a36,0x557443,0x688544,0x3a643f,0x516e38,0x3d6c4d]);
+    const n=avenue?6:4;
+    for(let i=0;i<n;i++){
+      const a=TAU*i/n+tilt*13,b=i/n,r=h*(.16+random()*.135)*(1-.8*b);
+      const dx=tilt+r*Math.cos(a),du=r*Math.sin(a);
+      const h1=y+h*(.51+b*.34);
+      if(avenue||i%2===0)line([d+tilt*.65,y+t*.66,u],[d+dx,h1,u+du],w*.49,bark,stone,pole);
+      const l=h*(.201+random()*.086);
+      tint.set(c).multiplyScalar(.75+b*.42+random()*.28);
+      box(d+dx,h1,u+du,l,l*(avenue?.91:.71),l*(.8+random()*.51),tint,leaf,avenue?crown:ico,a);
+    }
+  }
+  function flowerBed(d,u,w,l,hue){
+    const y=hill(d,u);
+    box(d,y+.134,u,w,.268,l,0x978774);
+    box(d,y+.273,u,w-.21,.049,l-.21,0x463c31);obstacle(d,u,w,l);
+    for(let i=0;i<Math.round(w*l*2.3);i++){
+      const x=d+(random()-.5)*(w-.38),z=u+(random()-.5)*(l-.38),h=.11+random()*.29;
+      box(x,y+.283+h*.31,z,.221,h*.68,.24,choose([0x3c633e,0x61853d,0x487442]),leaf,ico,i);
+      box(x,y+.28+h*.96,z,.117,.07,.104,choose(hue),stone,ico,i);
+    }
+    shade(d,u,w,l,.39);
+  }
+  const yellow=[0xffdb41,0xffef9f,0xffac24,0xfff4d4];
+  const pink=[0xff987a,0xec5170,0xdc4d7d,0xffddd9];
+  for(const f of signs){
+    flowerBed(44,25*f,14,2.6,f>0?pink:yellow);flowerBed(62,25*f,13.5,2.6,f>0?yellow:pink);
+    for(let i=0;i<4;i++)tree(40+i*11,31*f,9+random()*4,true);
+  }
+  finish('広場の花壇と木陰',56,0,210);
+  for(const f of signs){
+    for(let j=0;j<24;j++){
+      const d=88+7.8*j;
+      if(![8,12,14,16,18].includes(j)){
+        tree(d,7.07*f,9.1+random()*3.1,true);
+        const h=hill(d,7.07*f);
+        box(d,h+.011,7.07*f,1.75,.023,1.69,0x625a4c);
+        for(const t of signs){
+          box(d+t*.91,h+.061,7.07*f,.13,.123,1.97,grey);
+          box(d,h+.061,7.07*f+t*.92,1.72,.123,.13,grey);
+        }
+      }
+      if(j%3===0)post(d+3.72,5.75*f);
+      if(j%4===1)bench(d+3.48,6.9*f,f);
+      if(![8,12,14,16,18].includes(j))tree(d+2.7,f*(13.3+random()*4),8+random()*4);
+      for(let i=0;i<3;i++)if(!onPath(d+i*2.6,f*12.34,.22))
+        box(d+i*2.6,hill(d+i*2.6,f*12.34)+.48,f*12.34,1.74,.69,.93,
+          choose([0x497737,0x365a42,0x579040]),leaf,ico,i);
+    }
+  }
+  board(157,4.9,'↑ 海　 大観覧車 →','WATERFRONT  /  GIANT WHEEL');
+  board(189,-4.77,'← 水族園　↑ 展望室','AQUARIUM  /  OBSERVATORY');
+  board(210,4.8,'↑ 駅・噴水広場','STATION  /  FOUNTAIN',1);
+  finish('海へのプロムナード',182,0,340);
+
+  // Service buildings, projecting eaves, boarded walls and glazed bays.
+  function pavilion(d,u,w,l,h,wood=false){
+    const y=hill(d,u);
+    box(d,y+.15,u,w+.65,.3,l+.65,grey);
+    box(d,y+h/2,u,w-.64,h-.1,l-.64,wood?0x85583b:0xbdb5a1);obstacle(d,u,w+.65,l+.65);
+    for(const f of signs){
+      box(d+f*(w/2-.26),y+h*.53,u,.142,h*.65,l-1,0x315768,water);
+      for(let j=0;j<=l-1;j+=1.45)box(d+f*(w/2-.12),y+h*.495,u-l/2+.5+j,.19,h,.078,wood?0x57392a:ivory);
+      for(let i=1;i<w;i+=1.2)box(d-w/2+i,y+h*.54,u+f*(l/2-.23),.09,h*.91,.109,wood?0x573b24:ivory);
+      box(d+f*(w/2-.09),y+h*.807,u,.11,.121,l-.71,0xffda8c,lamp);
+    }
+    box(d,y+h,u,w+2.54,.32,l+2.68,wood?0x353c40:0x42666a,metal);
+    box(d,y+h+.24,u,w+.53,.21,l+.55,wood?dark:0x8e9a99);
+    shade(d,u,w*.94,l*.94,.62);
+  }
+  pavilion(104,33,15,24,4.75);pavilion(126,35,13,19,4.2,true);
+  board(95,24,'公園案内所','INFORMATION');
+  pavilion(78,-72,16,46,4.2);board(68,-55,'海辺の休憩所','SEASIDE CAFE');
+  for(let j=0;j<5;j++){bench(64,-54-6.4*j,1,true);post(65,-57-6.4*j,3.44);}
+  // Large western lawn: obstruct the wheel footprint, not its projection.
+  ellipse(147,202,30,35,'#988c7f');
+  for(const f of signs){
+    for(const t of signs){
+      const d=147-.284*f*24-.959*13*t,u=202-.959*f*24+.284*13*t;
+      box(d,.34,u,4.25,.68,4.45,grey);
+      obstacle(d,u,4.25,4.45);
+    }
+    for(let j=0;j<15;j++){
+      const u=172+4.24*j;
+      box(147+f*24,.58,u,.085,1.16,.085,dark,metal);
+    }
+    for(const h of [.19,.72,1.14]){
+      box(147+f*24,h,202,.075,.071,60,dark,metal);box(147,h,202+f*30,48,.071,.075,dark,metal);
+    }
+  }
+  obstacle(147,202,48.2,60.2);
+  pavilion(147,202,12,21,3.23,true);
+  board(122,202,'大 観 覧 車','GIANT WHEEL',-1,4.1);
+  for(let i=0;i<4;i++){
+    flowerBed(186,188+i*9,3.2,7.8,i%2?pink:yellow);bench(190,188+i*9,-1,true);post(109,179+i*13);
+  }
+  finish('大観覧車のりばとサービスセンター',131,98,355);
+
+  // Clear sight through the two central bays. The public eastern gallery
+  // is reached from the north by an outdoor stair with a continuous ramp
+  // collider and full-length side guards. No teleporter or camera cut.
+  const base=3.4,top=base+5.2;
+  for(const f of signs){
+    const u=f*20.55;
+    box(325,base+.09,u,7,.18,33.9,0xd2cfc0);
+    box(325,top-.13,u,7,.26,33.9,0xb8b7ad);
+    box(325,base+10.94,u,7,.12,33.9,0xd3d5ce);
+    box(325,base+5.48,37.5*f,7,10.96,.061,0xa2d9e4,glass);
+    for(const u0 of [3.6,37.5])obstacle(325,f*u0,7,.13);
+    box(325,base+5.48,3.6*f,7,10.96,.061,0xa2d9e4,glass);
+    // One opening drives the mullions, railing, glass and collisions.
+    const wings=[[-11.65,16.1],[-30.9,13.2]];
+    for(const t of signs){
+      const d=325+t*3.48,entry=f===-1&&t===-1;
+      for(let i=0;i<=15;i++){
+        const a=f*(3.6+2.26*i),door=entry&&Math.abs(a+22)<2.31;
+        const h=door?5.2:11;
+        box(d,base+h/2,a,.079,h,.066,0xe0e0d8,metal);
+        if(i%3===0)box(d-.34*t,base+h/2,a,.146,h,.146,0x686e69,metal);
+        if(door)box(d,base+9.86,a,.079,2.28,.066,0xe0e0d8,metal);
+      }
+      for(const h of [.08,1.15,3.2,5.2,6.3,8.71,10.93]){
+        if(entry&&h===6.3){
+          for(const [mid,l] of wings)box(d,base+h,mid,.096,.083,l,0xc7ced0,metal);
+        }else box(d,base+h,u,.096,.083,33.9,0xc7ced0,metal);
+      }
+      box(d,base+2.6,u,.036,5.2,33.9,0x90cad3,glass);
+      if(entry){
+        for(const [mid,l] of wings){
+          box(d,top+2.9,mid,.036,5.8,l,0x90cad3,glass);
+          obstacle(321.5,mid,.14,l);
+        }
+        box(d,top+4.65,-22,.036,2.3,4.6,0x90cad3,glass);
+        for(const c of [-24.3,-19.7])box(d,top+1.74,c,.111,3.48,.131,dark,metal);
+      }else box(d,top+2.9,u,.036,5.8,33.9,0x90cad3,glass);
+    }
+    if(f>0)obstacle(325,u,7,33.9);
+    else obstacle(328.5,u,.14,33.9);
+    for(let i=0;i<8;i++)box(325,base+10.67,f*(5+i*4.31),.087,.057,2.81,0xfff1d4,lamp);
+    shade(325,u,7.5,23,.56);
+  }
+  for(const h of [top-.13,base+10.93])box(325,h,0,7,.265,7.2,0xcacfc8);
+  for(const f of signs)box(325+f*3.48,base+8.05,0,.044,5.65,7.2,0x96cbd0,glass);
+  for(let i=0;i<31;i++){
+    const x=301+20.5*(i+.5)/31,y=base+(i+1)*5.2/31;
+    box(x,y-.12,-22,20.5/31,.24,4.58,0xc7c5ba);
+    box(x-.3,y+.007,-22,.055,.014,4.56,0x969f9f);
+  }
+  for(const f of signs){
+    const u=-22+f*2.25;
+    for(const h of [-.29,.12,.69,1.1])line([301,base+h,u],[321.5,top+h,u],h<0?.32:.058,0x64767b,metal);
+    for(let i=0;i<=16;i++){
+      const x=301+20.5*i/16;
+      box(x,base+.55+5.2*i/16,u,.056,1.11,.056,dark,metal);
+      if(i%4===1)box(x,base+.66+2.6*i/16,u,.21,1.32+5.2*i/16,.24,grey);
+    }
+    obstacle(311.25,u,20.56,.13);
+    box(325,top+.61,f===-1?-37.38:-3.72,6.96,1.21,.12,grey,metal);
+  }
+  board(296,-25,'↑ ガラス展望室','OBSERVATION GALLERY');
+  board(311,5.73,'↑ 海辺　 なぎさ橋 →','WATERFRONT  /  BEACH',-1,3.7);
+  board(341,6,'↑ 駅・噴水広場','STATION  /  FOUNTAIN',1);
+  for(const i of [-3,-2,-1,1,2,3])bench(337,i*9.15,-1,true);
+  finish('ガラス展望室と大階段',325,0,436);
+
+  // Original eight-sided, faceted glass dome, opaque skeletal ribs, white
+  // sail canopies and a shallow pool: this destination is exterior-only.
+  const D=267,U=-104;
+  const dome=(i,k)=>{
+    const a=TAU*(i+.5)/8,r=21.6*Math.cos(k*PI/10);
+    return [D+r*Math.cos(a),1.33+19.67*Math.sin(k*PI/10),U+r*Math.sin(a)];
+  };
+  const faces=[];
+  for(let i=0;i<8;i++){
+    for(let j=0;j<5;j++){
+      const a=dome(i,j),b=dome(i+1,j),c=dome(i+1,j+1),e=dome(i,j+1);
+      faces.push(...a,...e,...b);
+      if(j<4)faces.push(...b,...e,...c);
+      line(a,b,.125,ivory,metal);line(a,e,.22,ivory,metal);
+      if(j<4)line(b,e,.095,0xe4e9e2,metal);
+      for(let k=1;k<4;k++){
+        const mid=(a,b)=>a.map((v,j)=>v+(b[j]-v)*k/4);
+        line(mid(a,b),mid(e,c),.051,0x8eadb6,metal);
+      }
+    }
+  }
+  box(D,.41,U,53,.864,53,0x466574,stone,disc);
+  box(D,.84,U,52.75,.12,52.75,0x3c8397,water,disc);
+  box(D,1.076,U,23,.54,23,ivory,stone,disc);
+  obstacle(D,U,106,106,true);
+  for(let i=0;i<96;i++){
+    const a=(i+.5)*TAU/96,d=D-52.9*Math.cos(a),u=U+52.9*Math.sin(a);
+    box(d,.883,u,.48,.107,3.45,i%3?0xb8c3b8:ivory,stone,cube,a);
+    box(d-.07*Math.cos(a),.524,u,.058,.45,3.397,i%3?0x4d94a0:0x589fac,stone,cube,a);
+    if(i%2===0)box(d,.103,u,.28,.216,3.43,grey,stone,cube,a);
+  }
+  for(const f of signs){
+    for(let i=0;i<7;i++){
+      const a=(i+2)*.083;
+      const d=D-49*Math.cos(a),u=U+49*f*Math.sin(a);
+      box(d,1.16,u,.813,.51,.813,ivory,stone,disc);
+      box(d,1.43,u,.65,.048,.65,0x367890,water,disc);
+      box(d,1.454,u,.166,.077,.166,0xf6f2c4,lamp,pole);
+      jets.push({d,u,h:1.35+i*.48,a:i*.31+f,width:.102,y:1.47});
+    }
+    for(let i=0;i<2;i++)flowerBed(205,U+f*(15.8+14.3*i),2.89,6.7,f>0?pink:yellow);
+  }
+  for(let i=0;i<20;i++){
+    const t=i*.113,d=224+15*Math.cos(t),u=U-4+12*Math.sin(t);
+    box(d,.91,u,.92,.009,.081,0xa0dfe5,water,pole,t);
+  }
+  for(const f of signs){
+    const u=U+f*32;
+    for(let i=0;i<6;i++){
+      const x=245+i*8;
+      line([x,.47,u],[x+5,9.4,u+f*6],.167,ivory,metal);
+      line([x+5,9.4,u+f*6],[x+8,.6,u],.115,ivory,metal);
+      for(let j=0;j<10;j++){
+        const t=j/10;
+        line([x+5*t,.99+t*8.41,u+f*t*6],[x+8-3*t,1.07+t*8.33,u+f*t*6],.96,ivory,stone,cube,.597);
+      }
+    }
+  }
+  board(209,-104,'上舞浜水族園','MARINE LIFE PARK',-1,4.6,1.6,1.21);
+  for(const i of [-2,-1,1,2]){post(207,U+i*11);bench(211,U+i*7,1,true);}
+  const aquarium=finish('水族園・ガラスドーム外観',D,U,379);
+  const domeGeometry=new T.BufferGeometry();
+  domeGeometry.setAttribute('position',new T.Float32BufferAttribute(faces,3));domeGeometry.computeVertexNormals();
+  const domeMat=glass.clone();domeMat.opacity=.76;domeMat.color.set(0x6098b3);domeMat.name='八角形のガラスドーム';
+  add(domeGeometry,domeMat,'高さ21mの八角形ドーム',0,0,0,aquarium);
+
+  // A wetland loop and a quieter lotus pool. Reeds and viewing screens
+  // frame low waterbirds; the protected shallows remain out of bounds.
+  function pond(d,u,a,b,lotus=false){
+    ellipse(d,u,a+3,b+3,'#938e5d');
+    box(d,.001,u,a,.04,b,0x446f74,water,disc);obstacle(d,u,2*a,2*b,true);
+    for(let i=0;i<110;i++){
+      const t=i*TAU/110,r=.971+random()*.055,x=d+r*a*Math.cos(t),z=u+r*b*Math.sin(t);
+      for(let k=0;k<3;k++){
+        const h=(.43+.89*random())*(lotus?.62:1);
+        line([x,.012,z],[x+random()*.77-.38,h,z+random()-.5],.059,choose([0x907e41,0x626b29,0x71843e]),leaf);
+      }
+      if(lotus){
+        box(d+.78*a*Math.cos(t),.04,u+.78*b*Math.sin(t),.51,.025,.38,0x3c763e,leaf,pole,t);
+        if(i%4===0)box(d+.78*a*Math.cos(t),.125,u+.78*b*Math.sin(t),.146,.125,.156,0xfbdce0,stone,ico);
+      }
+    }
+    for(let i=0;i<12;i++){
+      const x=d+(random()-.5)*a,z=u+(random()-.5)*b;
+      box(x,.142,z,.31,.148,.14,0xd0c9b2,stone,ico);
+      box(x+.26,.285,z,.104,.105,.097,0x344e40,stone,ico);
+      box(x+.39,.272,z,.076,.035,.051,0xe1b054,stone,ico);
+    }
+  }
+  pond(244,-254,37,28);pond(348,-257,44,29);pond(234,207,32,24,true);
+  for(const x of [247,346]){
+    for(const f of signs){
+      box(x+f*4.7,1.27,-217,.207,2.54,.206,0x533b2f);
+      box(x,1.34+f*.67,-217,9.5,.94,.14,0x835e43);
+    }
+    box(x,2.56,-216.3,10.4,.17,3.52,dark);
+    for(let i=-4;i<=4;i++)box(x+i,1.3,-217,.088,2.4,.196,0x513a31);
+    obstacle(x,-217,9.7,.24);
+  }
+  board(201,-213,'鳥類園','WETLAND TRAIL');
+  finish('ふたつの池と観察窓・蓮池',297,-48,509);
+
+  // Seawall promenade, cable-stayed pedestrian bridge and crescent of
+  // sand at the western beach. Branch protected by the real route topology.
+  for(let i=-329;i<=340;i+=3){
+    const open=i>=79&&i<91;
+    if(!open){
+      box(507.63,.552,i,.09,1.116,.089,0x536974,metal);
+      for(const h of [.097,.57,1.1])box(507.63,h,i+1.5,.07,.062,3.01,0x728181,metal);
+    }
+    const r=1+random()*1.5;
+    if(!open)box(510+r*.6,-1.48,i,r,r*.58,2.14,choose([0x5e645f,0x65716f,0x7b7165]),stone,ico,i);
+    if((i+329)%27===0){post(497,i,3.62);bench(499,i+2,-1,true);}
+  }
+  box(507.5,-1.27,5,1,2.55,670,0x737978);
+  box(564,-.47,85,112.1,.94,7.9,0x76878e);
+  for(const f of signs){
+    const u=85+f*3.82;
+    for(let i=0;i<=56;i++){
+      const x=508+i*2;
+      box(x,.619,u,.097,1.24,.097,dark,metal);
+      if(i%7===0){
+        box(x,.94,u,.103,.076,.104,0xffecba,lamp);
+        box(x,-1.39,u-f*1.75,1.27,1.96,1.43,grey);
+      }
+    }
+    for(const y of [.11,.31,.51,.71,.91,1.21])box(564,y,u,112,.062,.06,0x89989a,metal);
+    for(const x of [540,588]){
+      line([x,-1,u+f*.55],[x,17,85+f*1.3],.54,ivory,metal);
+      for(const side of signs)for(let i=0;i<5;i++){
+        line([x,16.6-i*.78,85+f*(1.38+i*.12)],[x+side*(23-3.6*i),.112,u+f*.45],.052,ivory,metal);
+      }
+    }
+  }
+  box(680,-1.56,85,74,.82,189,0x927b57,stone,disc);
+  const sand=new T.MeshLambertMaterial({name:'西なぎさ・砂洲',color:0xd4bb92});
+  const shoal=new T.RingGeometry(.00001,1,96,24);shoal.rotateX(-PI/2);
+  const v=shoal.attributes.position;
+  for(let i=0;i<v.count;i++){
+    const d=680+v.getX(i)*74,u=85+v.getZ(i)*189;
+    v.setXYZ(i,d,floor(-d,Z-u)-Y-.003,u);
+  }
+  shoal.computeVertexNormals();add(shoal,sand,'西なぎさ');
+  for(let i=0;i<140;i++){
+    const d=631+random()*102,u=85+(random()-.5)*340;
+    if(beach(d,u)>.87||Math.abs(u-85)<7)continue;
+    const h=floor(-d,Z-u)-Y;
+    if(d<662)box(d,h+.21,u,1.71,.78,2.23,choose([0x638341,0x476035,0x887d3d]),leaf,ico,i);
+    else box(d,h+.017,u,.196,.075,.11,0xbfaa84,stone,ico,i);
+  }
+  // Bands of driftwood, grasses, groynes, channel markers and sailing
+  // silhouettes provide scale beyond the bridge, without flattening the sea.
+  const foam=new T.MeshBasicMaterial({name:'薄い波頭',color:0xa5caca});
+  for(let i=0;i<185;i++){
+    const a=(i+random())*TAU/185,r=.997+random()*.035;
+    const d=680+74*r*Math.cos(a),u=85+189*r*Math.sin(a);
+    if(d<648)continue;
+    box(d,-1.123,u,.21+random()*.64,.052,1.42+random()*5.7,ivory,foam,pole,
+      -Math.atan2(Math.sin(a)/189,Math.cos(a)/74));
+    const t=.77+random()*.17,dx=680+74*t*Math.cos(a),du=85+189*t*Math.sin(a);
+    box(dx,floor(-dx,Z-du)-Y+.023,du,.071+random()*.15,.053,.149+random()*.53,
+      choose([0x78644d,0xe5d5b8,0xdacbab,0xd1d3ca]),stone,ico,a+random());
+  }
+  for(const f of signs){
+    for(let i=0;i<32;i++){
+      const d=724+i*2.22,u=85+f*(114+i*.51+3.3*random());
+      box(d,-1.091,u,2.16+random(),.73+random()*.48,2.26+random(),choose([0x57616c,0x686e71,0x6a6051]),stone,ico,i);
+      if(i===30){
+        box(d,.72,u,.73,3.6,.73,ivory,stone,pole);
+        box(d,3.37,u,.72,1.79,.72,f===1?0xa03226:0x217665,stone,pole);
+        box(d,4.5,u,.4,.48,.4,0xffecd2,lamp,pole);
+      }
+    }
+    for(const u of [32,54]){
+      const d=665+random()*12;
+      line([d,-.41,85+f*u],[d+1.85,.84,85+f*(u+1)],.105,0x786344,stone,pole);
+      box(d+1.6,.76,85+f*(u+1),1.97,.27,.473,0xbaa67e,stone,ico,.23);
+    }
+  }
+  for(const [d,u,b] of [[819,57,1],[880,166,.81],[802,13,.56]]){
+    box(d,-.49,u,2.82*b,1.03*b,6.2*b,0xf3edd9,stone,ico);
+    box(d,-.975,u,2.7*b,.66*b,6.13*b,0x6d4740,stone,ico);
+    box(d,7.5*b-1,u,.066,15.5*b,.066,grey,metal,pole);
+    const sail=new T.BufferGeometry();
+    sail.setAttribute('position',new T.Float32BufferAttribute([0,0,0, 0,14,0, .42,1,6.35,
+      .17,.3,-.24, .17,11,-.24, .58,.4,-4.28],3));sail.computeVertexNormals();
+    const canvasSail=new T.MeshLambertMaterial({color:0xfff7dc,side:T.DoubleSide});
+    const mesh=add(sail,canvasSail,'沖の帆船',d,.32,u);mesh.scale.setScalar(b);
+  }
+  for(let i=0;i<11;i++){
+    const u=44+random()*113,d=653+random()*17;
+    if(Math.abs(u-85)<5)continue;
+    box(d,floor(-d,Z-u)-Y+.02,u,.093,.052,.52+random(),0x8c775e,stone,ico,i);
+  }
+  board(501,79,'↑ 西なぎさ','WEST BEACH');
+  board(483,6,'↑ 展望広場・駅','OBSERVATORY  /  STATION',1,3.41);
+  finish('護岸・なぎさ橋と砂浜',572,41,602);
+
+  // Park edges are planted. Reserve a view corridor, entrances, path
+  // shoulders and building footprints instead of scattering through them.
+  const grove=(d,u)=>{
+    if(d>=478||onPath(d,u,2.6)||blocked(d,u))return false;
+    if(Math.abs(u)<21&&d<284)return false;
+    if(Math.abs(u+104)<14&&d>129&&d<222)return false;
+    if(d<83&&Math.abs(u)<38)return false;
+    if((d>231&&Math.abs(u)<67)||(d>290&&Math.abs(u)<105))return false;
+    if(sq((d-147)/55)+sq((u-202)/57)<1.02||sq((d-D)/67)+sq((u-U)/66)<1.03)return false;
+    return true;
+  };
+  for(let zone=0;zone<4;zone++){
+    const d0=zone<2?32:256,u0=zone%2===0?-325:5;
+    for(let i=0;i<166;i++){
+      const d=d0+220*random(),u=u0+325*random();
+      if(!grove(d,u))continue;
+      tree(d,u,6+random()*10);
+    }
+    for(let i=0;i<90;i++){
+      const d=i<45?d0+i*4.85:34+random()*4,u=i<45?u0+(zone%2?325:0):u0+random()*324;
+      if(grove(d,u))tree(d,u,8+random()*8);
+    }
+    finish('海岸林 '+zone,d0+110,u0+162,463);
+  }
+  for(const f of signs){
+    const u=f===1?339.2:-329.2;
+    box(268,.53,u,479,1.06,.21,0x4b5648);
+    box(28.1,.53,(u+f*5)/2,.212,1.06,Math.abs(u)-5,0x536359);
+    for(let i=0;i<64;i++){
+      box(32+7.44*i,1.16,u-f*1.12,5.42,2.09+random()*1.52,1.84,0x406640,leaf,ico,i);
+      box(29.76,.93,f*(9+4.95*i),1.23,1.17+random(),3.74,0x457441,leaf,ico,i);
+    }
+  }
+  finish('園界の生垣',210,0,643);
+
+  // Convert the plan to the actual walking surface. +d is +local X and
+  // +u is +local Z. Plane UV.y decreases toward the right-hand side.
+  const turf=new T.PlaneGeometry(480,670,96,134);turf.rotateX(-PI/2);
+  const vertices=turf.attributes.position;
+  for(let i=0;i<vertices.count;i++){
+    const d=vertices.getX(i)+268,u=vertices.getZ(i)+5;
+    vertices.setXYZ(i,d,hill(d,u),u);
+  }
+  turf.computeVertexNormals();
+  const turfMat=new T.MeshLambertMaterial({name:'上舞浜・芝生と舗装',color:ground?0xffffff:0x7e9851,
+    map:ground?texture(ground):null,emissive:illumination?0xffedd3:0x121718,
+    emissiveMap:illumination?texture(illumination):null,emissiveIntensity:0});
+  // Keep metre-size paving joints, wear and grass blades independent of
+  // the resolution of the park plan. Hardware mip filtering suppresses
+  // shimmer at grazing angles. One shared, tiled noise texture.
+  const grit=new Uint8Array(128*128*4);
+  for(let i=0;i<grit.length;i++)grit[i]=Math.floor(random()*256);
+  const noise=new T.DataTexture(grit,128,128);
+  noise.wrapS=noise.wrapT=T.RepeatWrapping;noise.magFilter=T.LinearFilter;
+  noise.minFilter=T.LinearMipmapLinearFilter;noise.generateMipmaps=noise.needsUpdate=true;
+  function detail(material,key,fragment){
+    material.customProgramCacheKey=()=>key;
+    material.onBeforeCompile=shader=>{
+      shader.uniforms.parkField={value:noise};
+      shader.vertexShader='varying vec3 localPark;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+        '#include <begin_vertex>\nlocalPark = position;');
+      shader.fragmentShader='uniform sampler2D parkField; varying vec3 localPark;\n'+
+        shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n'+fragment);
+    };
+  }
+  detail(turfMat,'park-turf-2',`
+    vec2 point = localPark.xz;
+    vec4 grains = texture2D(parkField,point*.47)-.5;
+    vec4 grass = texture2D(parkField,point*vec2(.27,.092))-.5;
+    float paving = smoothstep(-.023,.004,diffuseColor.r-diffuseColor.g);
+    vec2 grid = point/vec2(.335,.57);
+    vec2 aa = max(vec2(.002),fwidth(grid));
+    grid.y += .5*mod(floor(grid.x),2.);
+    vec2 edge = .5-abs(fract(grid)-.5);
+    vec2 joint = 1.-smoothstep(vec2(.002),vec2(.014)+aa,edge);
+    float seam = dot(joint*min(vec2(1.),.023/aa),vec2(1.));
+    vec2 variation = texture2D(parkField,(floor(grid)+.5)/128.,-2.).rg-.5;
+    float fade = 1.-smoothstep(.24,.95,max(aa.x,aa.y));
+    vec3 stoneFinish = vec3(1.-.36*seam+.093*variation.x*fade+.17*grains.g)+
+      vec3(.028,.012,-.009)*variation.y;
+    vec3 lawn = vec3(1.+.33*grains.r+.41*grass.r+.18*grass.b)+vec3(.11,.02,-.05)*grass.g;
+    diffuseColor.rgb *= mix(lawn,stoneFinish,paving);
+  `);
+  detail(leaf,'park-crown-2',`
+    vec2 uPlant = vec2(localPark.x+localPark.y*.81,localPark.z-localPark.y*.76);
+    vec4 twig = texture2D(parkField,uPlant*.42)-.5;
+    vec4 leaves = texture2D(parkField,uPlant*.91)-.5;
+    float aoPlant = .87+.22*localPark.y;
+    diffuseColor.rgb *= (aoPlant+.39*twig.r+.32*leaves.g+.18*twig.b)*vec3(1.+.19*leaves.r,1.,1.);
+  `);
+  detail(sand,'park-sand-2',`
+    vec2 pSand = localPark.xz;
+    vec4 beachGrain=texture2D(parkField,pSand*.52)-.5;
+    vec4 flecks=texture2D(parkField,pSand*.047)-.5;
+    float wet=smoothstep(.77,.99,length((pSand-vec2(680.,85.))/vec2(74.,189.))+.02*flecks.x);
+    float ridges=.025*sin(pSand.x*22.+2.4*sin(pSand.y*2.1)+3.1*flecks.g);
+    diffuseColor.rgb *= vec3(1.-.43*wet+.24*beachGrain.r+.131*flecks.b+ridges);
+  `);
+  add(turf,turfMat,'連続地形');
+  const sun=scene.children.find(o=>o.isDirectionalLight);
+  const sea=new T.MeshStandardMaterial({name:'東京湾・さざ波',color:0x3d778c,roughness:.24,metalness:.35});
+  const surface=new T.PlaneGeometry(1320,1910);surface.rotateX(-PI/2);
+  add(surface,sea,'東京湾',1168,-1.17,0);
+  // A shared, periodically scrolling wave field, no additional scene
+  // capture and no external assets. Fresnel reflections use the game's sky.
+  const ripples=new Uint8Array(128*128*4);
+  for(let i=0;i<ripples.length;i+=4){
+    const x=(i/4)%128,z=Math.floor(i/512),a=x*TAU/128,b=z*TAU/128;
+    const r=Math.sin(9*a+3*b+.72*Math.sin(7*b))+Math.sin(18*a-5*b+.55*Math.sin(11*a+b));
+    ripples[i]=129+r*23+random()*12;ripples[i+1]=127+Math.cos(11*a+8*b)*11+random()*10;
+    ripples[i+2]=245;ripples[i+3]=255;
+  }
+  const pattern=new T.DataTexture(ripples,128,128);
+  pattern.wrapS=pattern.wrapT=T.RepeatWrapping;pattern.magFilter=T.LinearFilter;pattern.minFilter=T.LinearMipmapLinearFilter;
+  pattern.generateMipmaps=pattern.needsUpdate=true;pattern.repeat.set(64,53);sea.normalMap=pattern;
+  function update({x,z,daylight,elapsed=0}){
+    for(const part of parts)part.group.visible=sq(-x-part.d)+sq(Z-z-part.u)<sq(part.r);
+    plume.visible=drops.visible=plaza.visible||aquarium.visible;
+    if(plume.visible)fountain(elapsed);
+    const night=daylight==='night'||(daylight==null&&(sun?.intensity??5)<1);
+    lamp.color.setScalar(night?3.72:.61);jetMaterial.opacity=night?.62:.61;
+    foam.color.setScalar(night?.125:.58+.11*Math.sin(elapsed*1.68));
+    turfMat.emissiveIntensity=night?.57:daylight==='sunset'?.029:0;
+    jetMaterial.color.set(night?0x77cef5:0xd8f3fe);
+    pattern.offset.set(.016*elapsed,.012*elapsed);
+  }
+  return {root,solid,floor,location,update};
+}
+
+return {buildPark:buildPark};
+})();
+const __m18=(()=>{
 // Seagulls in world metres. Only the birds around the passenger are submitted;
 // the elapsed journey time parametrises the same flight from every coach.
 const TAU = Math.PI * 2;
@@ -85305,7 +86405,7 @@ function buildSeabirds(T,scene){
 
 return {buildSeabirds:buildSeabirds};
 })();
-const __m18=(()=>{
+const __m19=(()=>{
 const {STATION_NAMES : N}=__m2;
 const THREE=__m1;
 const {buildStation}=__m3;
@@ -85319,7 +86419,8 @@ const {buildAvatar}=__m11;
 const {buildTunnel}=__m12;
 const {buildRideScenery}=__m13;
 const {buildExpressScenery}=__m16;
-const {buildSeabirds}=__m17;
+const {buildPark}=__m17;
+const {buildSeabirds}=__m18;
 const {localArrivalAfter,localBoardTime,TOKYO_ARRIVAL}=__m5;
 const {EYE,FLOOR,TRAIN_X,DECK_EDGE,BODY_EDGE,nearestDoor,contact,coach}=__m14;
 
@@ -85331,7 +86432,7 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(65,1,.095,780);
 cam.rotation.order='YXZ';
-let renderer, station, trains, light, route, avatar, tunnel, expressScenery, seabirds;
+let renderer, station, trains, light, route, avatar, tunnel, expressScenery, park, seabirds;
 try{
  renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
  renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -85348,6 +86449,7 @@ try{
  route.root.position.z=555*(SCALE-1);route.root.scale.z=SCALE;
  for(const o of route.root.children){if(o.name.includes('水面'))o.material.fog=true;}
  expressScenery=buildExpressScenery(THREE,scene);
+ park=buildPark(THREE,scene);
  seabirds=buildSeabirds(THREE,scene);
  tunnel=buildTunnel(THREE,scene);avatar=buildAvatar(THREE,scene);
  scene.children.filter(o=>o.userData.train).forEach(o=>light?.bindTrain?.(o));
@@ -85361,7 +86463,74 @@ const keys=new Set();
 const stationAudio=createStationAudio();
 const pos=new THREE.Vector3(-3.25,EYE,-14);
 let yaw=-.075,pitch=-.05,time=0,active=false,paused=false,low=coarse,bob=!reduced,motion=0,walkPhase=0,shot=null,clean=false,dirty=true;
-let footY=0,kasai=false,kasaiTrain=null;
+let footY=0,kasai=false,kasaiTrain=null,support=0,returningToTrain=false;
+const access=expressScenery.walk;
+function kamiSurface(x,z,base){
+ if(x>=access.street)return access.surface(x,z,base);
+ if(park.solid(x,z))return null;
+ const height=park.floor(x,z);
+ return Math.abs(height-base)<.15?height:null;
+}
+function kamiZone(){
+ if(pos.x<access.street)return 'park';
+ if(!support)return 'kasaiPlatform';
+ if(pos.x<=access.footX)return 'kasaiPlaza';
+ if(pos.x<access.exitX)return 'kasaiExitStairs';
+ if(Math.abs(pos.z-KASAI_Z)>access.footZ)return 'kasaiStairs';
+ return 'kasaiConcourse';
+}
+// Relative bearings keep the direction understandable after alighting at
+// either end of the platform, and when turning around to find the station.
+function toward(x,z){
+ const dx=x-pos.x,dz=z-pos.z;
+ const across=dx*Math.cos(yaw)-dz*Math.sin(yaw);
+ const forward=-dx*Math.sin(yaw)-dz*Math.cos(yaw);
+ return '↑↗→↘↓↙←↖'[(Math.round(Math.atan2(across,forward)*4/Math.PI)+8)%8];
+}
+function kamiGuide(){
+ const d=pos.z-KASAI_Z,a=Math.abs(d),side=d<0?-1:1;
+ const dir=(x,offset)=>toward(x,KASAI_Z+offset);
+ const back=returningToTrain;
+ const mouth=side*(access.topZ+1.15);
+ const stairX=side<0?-.48:0;
+ switch(kamiZone()){
+ case 'kasaiPlatform':{
+   // Align in the open cross-aisle between the stair rail and the first
+   // column. A direct diagonal to a distant door would cross a stairwell.
+   if(back&&pos.x< -3.75&&openDoor(pos.z)!==null)
+     return '2番線  ·  '+dir(-6.1,d)+' 開いたドアから乗車';
+   if(back&&pos.x< -2.65){
+     const door=nearestDoor(d+60,2.8);
+     const aim=door===null?[-3.35,side*76]:Math.abs(door-60-d)>.36?[Math.min(pos.x,-4.43),door-60]:[-6.1,door-60];
+     return '2番線  ·  '+dir(...aim)+' 停車中の乗車口';
+   }
+   const aisle=Math.sign(pos.x||-1)*3.25;
+   const aligned=Math.abs(pos.x-stairX)<.68;
+   const atMouth=a>=access.topZ+.34&&a<=access.topZ+1.55;
+   const aim=back?(atMouth||a>=access.topZ&&aligned?[-3.25,mouth]:[aisle,mouth])
+     :a>=access.topZ&&a<access.topZ+2&&aligned?[stairX,side*access.footZ]
+     :atMouth?[stairX,mouth]:[aisle,mouth];
+   return '3F ホーム  ·  '+dir(...aim)+(back?' 2番線':' 出口階段');
+ }
+ case 'kasaiStairs':return back?dir(stairX,mouth)+' 3F ホームへ':dir(stairX,side*15)+' 2F 改札へ';
+ case 'kasaiConcourse':{
+   // Approach the centre lane straight on. If already through a side
+   // lane, point along it until the walker is clear of both barriers.
+   const gate=back?pos.x< -4.8:pos.x> -7.2;
+   let aim;
+   if(gate){
+     const lane=a<.68?0:side*(1.49+1.34*clamp(Math.round((a-1.49)/1.34),0,2));
+     const crossing=pos.x>=-7.2&&pos.x<=-4.8;
+     aim=crossing||Math.abs(d-lane)<.23?[back?-3.55:-8,lane]:[back?-7.7:-4.25,0];
+   }else if(back)aim=a<1.5?[stairX,side*3]:[stairX,side*18];
+   else aim=a>1.64?[-10.74,0]:[-14,0];
+   return '2F  ·  '+dir(...aim)+(gate?' 改札口':back?' ホーム階段':' 臨海公園口');
+ }
+ case 'kasaiExitStairs':return back?dir(-10,d)+' 2F 改札へ':dir(-27,d)+' 1F 臨海公園へ';
+ case 'kasaiPlaza':return '1F 駅前  ·  '+(back?dir(-24.3,d)+' 改札へ':dir(-38,0)+' 臨海公園');
+ default:return park.location(pos.x,pos.z)+'  ·  '+dir(-26.5,0)+' 駅';
+ }
+}
 let third=false, daylight='sunset',track2Offset=0;
 let ride=null, rideElapsed=0, rideText="", audio=null, rideMuted=false;
 let birdSerial=0, previousBirdSeed;
@@ -85414,7 +86583,7 @@ Object.keys(points).forEach(id=>$(id).onclick=()=>{if(!active)activate();jump(id
 $('walk').onclick=leaveShot;
 function trainAvailable(d){return d.canCross;}
 function openDoor(z,max){
- if(kasai)return kasaiTrain?nearestDoor(z-(KASAI_Z-60),max):null;
+ if(kasai)return !support&&kasaiTrain?nearestDoor(z-(KASAI_Z-60),max):null;
  const train=trains.roots[1];
  return Math.abs(train.position.z-60)<=.045&&trainAvailable(train.userData)?nearestDoor(z,max):null;
 }
@@ -85443,7 +86612,7 @@ function rideUI(){
    ride.phase==='arrived'?(express?N.maihama.ja+' JE '+N.maihama.code:N.kasai.ja+' JE '+N.kasai.code)+' · 歩いて降りる':
    ride.phase==='dark'?'':ride.phase==='arakawa'?'荒川放水路を横断中':
    ride.phase==='kasaiPass'?N.kasai.ja+'を通過':express?'京葉線 急行 東京行 · 次は 新木場':'武蔵野線 各駅停車 東京行 · 次は '+N.kasai.ja
- ):(can?'開いたドアに向かって歩くと乗車':kasai?N.kasai.ja+' JE '+N.kasai.code:'');
+ ):(kasai?kamiGuide():can?'開いたドアに向かって歩くと乗車':'');
  if(kasai&&!ride)$('rideControls').hidden=false;
  if(label!==rideText){rideText=label;$('rideStatus').textContent=label;}
  
@@ -85477,7 +86646,7 @@ $('localSkip').onclick=()=>{
 };
 $('kasaiReturn').onclick=()=>{
  if(!kasai)return;
- kasai=false;kasaiTrain=null;ride=null;audio?.stop();audio=null;
+ kasai=false;kasaiTrain=null;support=0;returningToTrain=false;ride=null;audio?.stop();audio=null;
  // Manual demo reset is explicit; never teleport a local passenger on arrival.
  pos.set(-3.25,EYE,-14);footY=0;yaw=-.075;pitch=-.05;
  track2Offset=localArrivalAfter(time+track2Offset,12)-time;
@@ -85497,7 +86666,7 @@ function beginRide(z){
  updateHUD();dirty=true;
 }
 function leaveRide(){
- if(ride?.station==='kasai'){kasai=true;kasaiTrain=ride;}
+ if(ride?.station==='kasai'){kasai=true;kasaiTrain=ride;support=0;returningToTrain=false;}
  if(ride?.station==='maihama'){
    // The express just returned at its stop pose. Keep it there for an
    // ordinary dwell, then one through train still precedes the first local.
@@ -85560,9 +86729,7 @@ const stationSolid=(x,z)=>{
  return (station.colliders??[]).some(o=>
   x>o.minX-.22&&x<o.maxX+.22&&z>o.minZ-.22&&z<o.maxZ+.22);
 };
-const kasaiSolid=(x,z)=>x>4.94||z< -2170||z> -1910||(expressScenery.colliders??[]).some(o=>
-  x>o.minX-.23&&x<o.maxX+.23&&z>o.minZ-.23&&z<o.maxZ+.23
- );
+const kasaiSolid=access.platformSolid;
 const blocker=(x,z)=>x < -4.94||(kasai?kasaiSolid(x,z):stationSolid(x,z));
 function move(dt){
  const a=Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown'));
@@ -85576,6 +86743,18 @@ function move(dt){
   const aboard=!!ride;
   const berth=ride?.station==='kasai'||kasai;
   const offset=ride?ride.z-60:kasai?KASAI_Z-60:0;
+  if(kasai&&!aboard){
+   const height=kamiSurface(x,z+offset,support);
+   if(height===null)return;
+   if(height!==0||support!==0){
+    if(height===0&&kasaiSolid(x,z+offset))return;
+    // Track intent across landings and ticket gates. A change of floor on
+    // the park's own hills must not reverse the route back to the station.
+    if(x<access.street)returningToTrain=true;
+    else if(height!==support)returningToTrain=height>support;
+    support=height;pos.x=x;pos.z=z+offset;return;
+   }
+  }
   const docked=aboard?((ride.station==='kasai'||Math.abs(ride.z-60)<.045)&&ride.canCross):
     kasai?!!kasaiTrain:Math.abs(trains.roots[1].position.z-60)<.045&&trainAvailable(trains.roots[1].userData);
   const area=contact(x,z,aboard,docked,berth?(x,z)=>kasaiSolid(x,z+offset):stationSolid);
@@ -85590,9 +86769,9 @@ function move(dt){
  }
  // If the door closes while the player is midway over the gap, its
  // collision face resolves only the overlapping side. Never snap to a seat.
- if(!ride&&pos.x<DECK_EDGE+.23&&openDoor(pos.z)===null)pos.x=Math.min(DECK_EDGE+.23,pos.x+dt*3.4);
+ if(!ride&&!support&&pos.x<DECK_EDGE+.23&&openDoor(pos.z)===null)pos.x=Math.min(DECK_EDGE+.23,pos.x+dt*3.4);
  if(ride&&!ride.canCross&&pos.x>TRAIN_X+1.118)pos.x=Math.max(TRAIN_X+1.118,pos.x-dt*3.4);
- const floorTarget=FLOOR*clamp((DECK_EDGE-pos.x)/(DECK_EDGE-BODY_EDGE),0,1);
+ const floorTarget=support||FLOOR*clamp((DECK_EDGE-pos.x)/(DECK_EDGE-BODY_EDGE),0,1);
  footY+= (floorTarget-footY)*Math.min(1,dt*25);pos.y=EYE+footY;
  const moved=Math.hypot(pos.x-beforeX,pos.z-beforeZ)>.00001;
  motion=THREE.MathUtils.lerp(motion,bob&&moved?1:0,Math.min(1,dt*11));
@@ -85604,7 +86783,7 @@ addEventListener('keydown',e=>{
  if(e.key==='Escape'){if(clean)quietView(false);showPanel(false);keys.clear();return;}
  if(e.code==='KeyP'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();showPanel($('panel').hidden);keys.clear();return;}
  if(!active)return;
- if(!audio&&!ride&&handled.has(e.code)&&pos.x<-3.75)audio=createRideAudio();
+ if(!audio&&!ride&&!support&&handled.has(e.code)&&pos.x<-3.75)audio=createRideAudio();
  if(e.code==='KeyV'&&!e.repeat){setPerspective(!third);e.preventDefault();return;}
  
  if(e.code==='KeyR'&&!ride&&!kasai){pos.set(-3.25,EYE,-14);footY=0;yaw=-.075;pitch=-.05;leaveShot();return;}
@@ -85633,7 +86812,7 @@ canvas.addEventListener('pointermove',e=>{if(document.pointerLockElement===canva
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===canvas){const {movementX:x,movementY:y}=e;if(Math.abs(x)>300||Math.abs(y)>300)return;look(x,y);}});
 for(const ev of ['pointerup','pointercancel','lostpointercapture']) canvas.addEventListener(ev,()=>swipe=null);
 document.querySelectorAll('[data-key]').forEach(b=>{
- b.onpointerdown=e=>{if(!audio&&!ride&&pos.x<-3.75)audio=createRideAudio();e.preventDefault();b.setPointerCapture(e.pointerId);if(shot)startFromShot();keys.add(b.dataset.key);};
+ b.onpointerdown=e=>{if(!audio&&!ride&&!support&&pos.x<-3.75)audio=createRideAudio();e.preventDefault();b.setPointerCapture(e.pointerId);if(shot)startFromShot();keys.add(b.dataset.key);};
  for(const name of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(name,()=>keys.delete(b.dataset.key));
 });
 let status=['',''];
@@ -85677,7 +86856,7 @@ function render(dt,advance,elapsed=dt){
  const baseX=cam.position.x,baseZ=cam.position.z;
  avatar.update({x:baseX,y:footY,z:baseZ,localX:baseX,localZ:baseZ-(ride?ride.z-60:0),yaw:viewYaw,moving:moved,sprinting:keys.has('ShiftLeft')||keys.has('ShiftRight'),dt,visible:active&&third&&!shot});
  if(third&&!shot&&active){
-  const confined=passenger||baseX<-4.94;
+  const confined=passenger||(!support&&baseX<-4.94);
   const limit=confined?.91:2.45;
   const min=.42;
   const step=.10;
@@ -85689,16 +86868,22 @@ function render(dt,advance,elapsed=dt){
     const q=z-shift-cell.center;
     return x>-8.27&&x<-5.90&&q>(cell.i===7?-7.82:-9.43)&&q<(cell.i===0?7.82:9.43);
   };
-  for(let d=min;d<=limit;d+=step){
+  let lensFloor=support,backFloor=support;
+  for(let d=step;d<=limit;d+=step){
    const x=baseX+Math.sin(viewYaw)*d,z=baseZ+Math.cos(viewYaw)*d;
-   if(confined?!insideLens(x,z):blocker(x,z))break;
-   back=d;
+   if(kasai&&!passenger){
+     const y=kamiSurface(x,z,lensFloor);
+     if(y===null||(y===0&&blocker(x,z)))break;
+     lensFloor=y;
+   }else if(confined?!insideLens(x,z):blocker(x,z))break;
+   if(d>=min){back=d;backFloor=lensFloor;}
+
   }
   if(back<min)avatar.root.visible=false;
   let x=baseX+Math.sin(viewYaw)*back,z=baseZ+Math.cos(viewYaw)*back;
   if(passenger)x=clamp(x,-8.24,-5.88);
-  if(back>=min){cam.position.set(x,confined?1.78:2.12,z);
-  cam.lookAt(baseX-Math.sin(viewYaw)*2.65,(confined?1.44:1.32)+Math.sin(pitch)*1.85,baseZ-Math.cos(viewYaw)*2.65);}
+  if(back>=min){cam.position.set(x,backFloor+(confined?1.78:2.12),z);
+  cam.lookAt(baseX-Math.sin(viewYaw)*2.65,footY+(confined?1.44:1.32)+Math.sin(pitch)*1.85,baseZ-Math.cos(viewYaw)*2.65);}
  }
  route?.update?.({z:(baseZ-route.root.position.z)/SCALE,mode:ride?.phase??'platform'});
  if(ride||kasai){
@@ -85708,6 +86893,8 @@ function render(dt,advance,elapsed=dt){
   if(baseZ< -1560)route.root.visible=false;
  }
  expressScenery.update(ride??(kasai?kasaiTrain:null),baseZ);
+ park.root.visible=expressScenery.root.visible&&Math.abs(baseZ-KASAI_Z)<1050;
+ if(park.root.visible)park.update({x:baseX,z:baseZ,daylight,elapsed:time});
  seabirds.update({ride,elapsed:rideElapsed,seed:ride?.birdSeed??0,camZ:cam.position.z,daylight});
 
 
@@ -85721,7 +86908,7 @@ function render(dt,advance,elapsed=dt){
 }
 function loop(now){const elapsed=Math.max(0,(now-last)*.001);const dt=Math.min(elapsed,.055);last=now;if(now-stamp>800){fps=frames*1000/(now-stamp);frames=0;stamp=now;}if(!document.hidden)render(dt,true,elapsed);requestAnimationFrame(loop);}
 window.maihama={
- ready:true, viewState:()=>({third,daylight,passenger:ride?[pos.x,pos.z-ride.z+60]:null,camera:[cam.position.x,cam.position.y,cam.position.z]}), rideState:()=>({phase:ride?.phase??(kasai?'kasaiPlatform':'platform'),service:ride?.service??trains.roots[1].userData.service,station:ride?.station??(kasai?'kasai':null),z:ride?.z??60,dark:ride?.dark??0,door:ride?.door??trains.roots[1].userData.open,canCross:ride?.canCross??trains.roots[1].userData.canCross}),
+ ready:true, viewState:()=>({third,daylight,passenger:ride?[pos.x,pos.z-ride.z+60]:null,camera:[cam.position.x,cam.position.y,cam.position.z]}), rideState:()=>({phase:ride?.phase??(kasai?kamiZone():'platform'),service:ride?.service??(kasai?'local':trains.roots[1].userData.service),station:ride?.station??(kasai?'kasai':null),z:ride?.z??(kasai?KASAI_Z:60),dark:ride?.dark??0,door:ride?.door??(kasai?1:trains.roots[1].userData.open),canCross:ride?.canCross??(kasai?!support:trains.roots[1].userData.canCross)}),
  previewRideElapsed(t){if(!ride)return false;rideElapsed=clamp(+t||0,0,ride.service==='express'?EXPRESS_END:RIDE_END);dirty=true;render(0,false);return true;},
  position:()=>({x:pos.x,y:pos.y,z:pos.z,yaw,pitch,shot:shot?.label}),
  jump, walk:leaveShot, setTime(t){if(ride||kasai)return;track2Offset=0;time=Math.max(0,+t||0);dirty=true;render(0,false);},getTime:()=>time,

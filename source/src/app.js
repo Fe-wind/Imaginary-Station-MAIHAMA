@@ -11,6 +11,7 @@ import {buildAvatar} from './avatar.js';
 import {buildTunnel} from './tunnel.js';
 import {buildRideScenery} from './ride-scenery.js';
 import {buildExpressScenery} from './express-scenery.js';
+import {buildPark} from './kami-park.js';
 import {buildSeabirds} from './seabirds.js';
 import {localArrivalAfter,localBoardTime,TOKYO_ARRIVAL} from './services.js';
 import {EYE,FLOOR,TRAIN_X,DECK_EDGE,BODY_EDGE,nearestDoor,contact,coach} from './contact.js';
@@ -23,7 +24,7 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(65,1,.095,780);
 cam.rotation.order='YXZ';
-let renderer, station, trains, light, route, avatar, tunnel, expressScenery, seabirds;
+let renderer, station, trains, light, route, avatar, tunnel, expressScenery, park, seabirds;
 try{
  renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
  renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -40,6 +41,7 @@ try{
  route.root.position.z=555*(SCALE-1);route.root.scale.z=SCALE;
  for(const o of route.root.children){if(o.name.includes('水面'))o.material.fog=true;}
  expressScenery=buildExpressScenery(THREE,scene);
+ park=buildPark(THREE,scene);
  seabirds=buildSeabirds(THREE,scene);
  tunnel=buildTunnel(THREE,scene);avatar=buildAvatar(THREE,scene);
  scene.children.filter(o=>o.userData.train).forEach(o=>light?.bindTrain?.(o));
@@ -53,7 +55,74 @@ const keys=new Set();
 const stationAudio=createStationAudio();
 const pos=new THREE.Vector3(-3.25,EYE,-14);
 let yaw=-.075,pitch=-.05,time=0,active=false,paused=false,low=coarse,bob=!reduced,motion=0,walkPhase=0,shot=null,clean=false,dirty=true;
-let footY=0,kasai=false,kasaiTrain=null;
+let footY=0,kasai=false,kasaiTrain=null,support=0,returningToTrain=false;
+const access=expressScenery.walk;
+function kamiSurface(x,z,base){
+ if(x>=access.street)return access.surface(x,z,base);
+ if(park.solid(x,z))return null;
+ const height=park.floor(x,z);
+ return Math.abs(height-base)<.15?height:null;
+}
+function kamiZone(){
+ if(pos.x<access.street)return 'park';
+ if(!support)return 'kasaiPlatform';
+ if(pos.x<=access.footX)return 'kasaiPlaza';
+ if(pos.x<access.exitX)return 'kasaiExitStairs';
+ if(Math.abs(pos.z-KASAI_Z)>access.footZ)return 'kasaiStairs';
+ return 'kasaiConcourse';
+}
+// Relative bearings keep the direction understandable after alighting at
+// either end of the platform, and when turning around to find the station.
+function toward(x,z){
+ const dx=x-pos.x,dz=z-pos.z;
+ const across=dx*Math.cos(yaw)-dz*Math.sin(yaw);
+ const forward=-dx*Math.sin(yaw)-dz*Math.cos(yaw);
+ return '↑↗→↘↓↙←↖'[(Math.round(Math.atan2(across,forward)*4/Math.PI)+8)%8];
+}
+function kamiGuide(){
+ const d=pos.z-KASAI_Z,a=Math.abs(d),side=d<0?-1:1;
+ const dir=(x,offset)=>toward(x,KASAI_Z+offset);
+ const back=returningToTrain;
+ const mouth=side*(access.topZ+1.15);
+ const stairX=side<0?-.48:0;
+ switch(kamiZone()){
+ case 'kasaiPlatform':{
+   // Align in the open cross-aisle between the stair rail and the first
+   // column. A direct diagonal to a distant door would cross a stairwell.
+   if(back&&pos.x< -3.75&&openDoor(pos.z)!==null)
+     return '2番線  ·  '+dir(-6.1,d)+' 開いたドアから乗車';
+   if(back&&pos.x< -2.65){
+     const door=nearestDoor(d+60,2.8);
+     const aim=door===null?[-3.35,side*76]:Math.abs(door-60-d)>.36?[Math.min(pos.x,-4.43),door-60]:[-6.1,door-60];
+     return '2番線  ·  '+dir(...aim)+' 停車中の乗車口';
+   }
+   const aisle=Math.sign(pos.x||-1)*3.25;
+   const aligned=Math.abs(pos.x-stairX)<.68;
+   const atMouth=a>=access.topZ+.34&&a<=access.topZ+1.55;
+   const aim=back?(atMouth||a>=access.topZ&&aligned?[-3.25,mouth]:[aisle,mouth])
+     :a>=access.topZ&&a<access.topZ+2&&aligned?[stairX,side*access.footZ]
+     :atMouth?[stairX,mouth]:[aisle,mouth];
+   return '3F ホーム  ·  '+dir(...aim)+(back?' 2番線':' 出口階段');
+ }
+ case 'kasaiStairs':return back?dir(stairX,mouth)+' 3F ホームへ':dir(stairX,side*15)+' 2F 改札へ';
+ case 'kasaiConcourse':{
+   // Approach the centre lane straight on. If already through a side
+   // lane, point along it until the walker is clear of both barriers.
+   const gate=back?pos.x< -4.8:pos.x> -7.2;
+   let aim;
+   if(gate){
+     const lane=a<.68?0:side*(1.49+1.34*clamp(Math.round((a-1.49)/1.34),0,2));
+     const crossing=pos.x>=-7.2&&pos.x<=-4.8;
+     aim=crossing||Math.abs(d-lane)<.23?[back?-3.55:-8,lane]:[back?-7.7:-4.25,0];
+   }else if(back)aim=a<1.5?[stairX,side*3]:[stairX,side*18];
+   else aim=a>1.64?[-10.74,0]:[-14,0];
+   return '2F  ·  '+dir(...aim)+(gate?' 改札口':back?' ホーム階段':' 臨海公園口');
+ }
+ case 'kasaiExitStairs':return back?dir(-10,d)+' 2F 改札へ':dir(-27,d)+' 1F 臨海公園へ';
+ case 'kasaiPlaza':return '1F 駅前  ·  '+(back?dir(-24.3,d)+' 改札へ':dir(-38,0)+' 臨海公園');
+ default:return park.location(pos.x,pos.z)+'  ·  '+dir(-26.5,0)+' 駅';
+ }
+}
 let third=false, daylight='sunset',track2Offset=0;
 let ride=null, rideElapsed=0, rideText="", audio=null, rideMuted=false;
 let birdSerial=0, previousBirdSeed;
@@ -106,7 +175,7 @@ Object.keys(points).forEach(id=>$(id).onclick=()=>{if(!active)activate();jump(id
 $('walk').onclick=leaveShot;
 function trainAvailable(d){return d.canCross;}
 function openDoor(z,max){
- if(kasai)return kasaiTrain?nearestDoor(z-(KASAI_Z-60),max):null;
+ if(kasai)return !support&&kasaiTrain?nearestDoor(z-(KASAI_Z-60),max):null;
  const train=trains.roots[1];
  return Math.abs(train.position.z-60)<=.045&&trainAvailable(train.userData)?nearestDoor(z,max):null;
 }
@@ -135,7 +204,7 @@ function rideUI(){
    ride.phase==='arrived'?(express?N.maihama.ja+' JE '+N.maihama.code:N.kasai.ja+' JE '+N.kasai.code)+' · 歩いて降りる':
    ride.phase==='dark'?'':ride.phase==='arakawa'?'荒川放水路を横断中':
    ride.phase==='kasaiPass'?N.kasai.ja+'を通過':express?'京葉線 急行 東京行 · 次は 新木場':'武蔵野線 各駅停車 東京行 · 次は '+N.kasai.ja
- ):(can?'開いたドアに向かって歩くと乗車':kasai?N.kasai.ja+' JE '+N.kasai.code:'');
+ ):(kasai?kamiGuide():can?'開いたドアに向かって歩くと乗車':'');
  if(kasai&&!ride)$('rideControls').hidden=false;
  if(label!==rideText){rideText=label;$('rideStatus').textContent=label;}
  
@@ -169,7 +238,7 @@ $('localSkip').onclick=()=>{
 };
 $('kasaiReturn').onclick=()=>{
  if(!kasai)return;
- kasai=false;kasaiTrain=null;ride=null;audio?.stop();audio=null;
+ kasai=false;kasaiTrain=null;support=0;returningToTrain=false;ride=null;audio?.stop();audio=null;
  // Manual demo reset is explicit; never teleport a local passenger on arrival.
  pos.set(-3.25,EYE,-14);footY=0;yaw=-.075;pitch=-.05;
  track2Offset=localArrivalAfter(time+track2Offset,12)-time;
@@ -189,7 +258,7 @@ function beginRide(z){
  updateHUD();dirty=true;
 }
 function leaveRide(){
- if(ride?.station==='kasai'){kasai=true;kasaiTrain=ride;}
+ if(ride?.station==='kasai'){kasai=true;kasaiTrain=ride;support=0;returningToTrain=false;}
  if(ride?.station==='maihama'){
    // The express just returned at its stop pose. Keep it there for an
    // ordinary dwell, then one through train still precedes the first local.
@@ -252,9 +321,7 @@ const stationSolid=(x,z)=>{
  return (station.colliders??[]).some(o=>
   x>o.minX-.22&&x<o.maxX+.22&&z>o.minZ-.22&&z<o.maxZ+.22);
 };
-const kasaiSolid=(x,z)=>x>4.94||z< -2170||z> -1910||(expressScenery.colliders??[]).some(o=>
-  x>o.minX-.23&&x<o.maxX+.23&&z>o.minZ-.23&&z<o.maxZ+.23
- );
+const kasaiSolid=access.platformSolid;
 const blocker=(x,z)=>x < -4.94||(kasai?kasaiSolid(x,z):stationSolid(x,z));
 function move(dt){
  const a=Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown'));
@@ -268,6 +335,18 @@ function move(dt){
   const aboard=!!ride;
   const berth=ride?.station==='kasai'||kasai;
   const offset=ride?ride.z-60:kasai?KASAI_Z-60:0;
+  if(kasai&&!aboard){
+   const height=kamiSurface(x,z+offset,support);
+   if(height===null)return;
+   if(height!==0||support!==0){
+    if(height===0&&kasaiSolid(x,z+offset))return;
+    // Track intent across landings and ticket gates. A change of floor on
+    // the park's own hills must not reverse the route back to the station.
+    if(x<access.street)returningToTrain=true;
+    else if(height!==support)returningToTrain=height>support;
+    support=height;pos.x=x;pos.z=z+offset;return;
+   }
+  }
   const docked=aboard?((ride.station==='kasai'||Math.abs(ride.z-60)<.045)&&ride.canCross):
     kasai?!!kasaiTrain:Math.abs(trains.roots[1].position.z-60)<.045&&trainAvailable(trains.roots[1].userData);
   const area=contact(x,z,aboard,docked,berth?(x,z)=>kasaiSolid(x,z+offset):stationSolid);
@@ -282,9 +361,9 @@ function move(dt){
  }
  // If the door closes while the player is midway over the gap, its
  // collision face resolves only the overlapping side. Never snap to a seat.
- if(!ride&&pos.x<DECK_EDGE+.23&&openDoor(pos.z)===null)pos.x=Math.min(DECK_EDGE+.23,pos.x+dt*3.4);
+ if(!ride&&!support&&pos.x<DECK_EDGE+.23&&openDoor(pos.z)===null)pos.x=Math.min(DECK_EDGE+.23,pos.x+dt*3.4);
  if(ride&&!ride.canCross&&pos.x>TRAIN_X+1.118)pos.x=Math.max(TRAIN_X+1.118,pos.x-dt*3.4);
- const floorTarget=FLOOR*clamp((DECK_EDGE-pos.x)/(DECK_EDGE-BODY_EDGE),0,1);
+ const floorTarget=support||FLOOR*clamp((DECK_EDGE-pos.x)/(DECK_EDGE-BODY_EDGE),0,1);
  footY+= (floorTarget-footY)*Math.min(1,dt*25);pos.y=EYE+footY;
  const moved=Math.hypot(pos.x-beforeX,pos.z-beforeZ)>.00001;
  motion=THREE.MathUtils.lerp(motion,bob&&moved?1:0,Math.min(1,dt*11));
@@ -296,7 +375,7 @@ addEventListener('keydown',e=>{
  if(e.key==='Escape'){if(clean)quietView(false);showPanel(false);keys.clear();return;}
  if(e.code==='KeyP'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();showPanel($('panel').hidden);keys.clear();return;}
  if(!active)return;
- if(!audio&&!ride&&handled.has(e.code)&&pos.x<-3.75)audio=createRideAudio();
+ if(!audio&&!ride&&!support&&handled.has(e.code)&&pos.x<-3.75)audio=createRideAudio();
  if(e.code==='KeyV'&&!e.repeat){setPerspective(!third);e.preventDefault();return;}
  
  if(e.code==='KeyR'&&!ride&&!kasai){pos.set(-3.25,EYE,-14);footY=0;yaw=-.075;pitch=-.05;leaveShot();return;}
@@ -325,7 +404,7 @@ canvas.addEventListener('pointermove',e=>{if(document.pointerLockElement===canva
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===canvas){const {movementX:x,movementY:y}=e;if(Math.abs(x)>300||Math.abs(y)>300)return;look(x,y);}});
 for(const ev of ['pointerup','pointercancel','lostpointercapture']) canvas.addEventListener(ev,()=>swipe=null);
 document.querySelectorAll('[data-key]').forEach(b=>{
- b.onpointerdown=e=>{if(!audio&&!ride&&pos.x<-3.75)audio=createRideAudio();e.preventDefault();b.setPointerCapture(e.pointerId);if(shot)startFromShot();keys.add(b.dataset.key);};
+ b.onpointerdown=e=>{if(!audio&&!ride&&!support&&pos.x<-3.75)audio=createRideAudio();e.preventDefault();b.setPointerCapture(e.pointerId);if(shot)startFromShot();keys.add(b.dataset.key);};
  for(const name of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(name,()=>keys.delete(b.dataset.key));
 });
 let status=['',''];
@@ -369,7 +448,7 @@ function render(dt,advance,elapsed=dt){
  const baseX=cam.position.x,baseZ=cam.position.z;
  avatar.update({x:baseX,y:footY,z:baseZ,localX:baseX,localZ:baseZ-(ride?ride.z-60:0),yaw:viewYaw,moving:moved,sprinting:keys.has('ShiftLeft')||keys.has('ShiftRight'),dt,visible:active&&third&&!shot});
  if(third&&!shot&&active){
-  const confined=passenger||baseX<-4.94;
+  const confined=passenger||(!support&&baseX<-4.94);
   const limit=confined?.91:2.45;
   const min=.42;
   const step=.10;
@@ -381,16 +460,22 @@ function render(dt,advance,elapsed=dt){
     const q=z-shift-cell.center;
     return x>-8.27&&x<-5.90&&q>(cell.i===7?-7.82:-9.43)&&q<(cell.i===0?7.82:9.43);
   };
-  for(let d=min;d<=limit;d+=step){
+  let lensFloor=support,backFloor=support;
+  for(let d=step;d<=limit;d+=step){
    const x=baseX+Math.sin(viewYaw)*d,z=baseZ+Math.cos(viewYaw)*d;
-   if(confined?!insideLens(x,z):blocker(x,z))break;
-   back=d;
+   if(kasai&&!passenger){
+     const y=kamiSurface(x,z,lensFloor);
+     if(y===null||(y===0&&blocker(x,z)))break;
+     lensFloor=y;
+   }else if(confined?!insideLens(x,z):blocker(x,z))break;
+   if(d>=min){back=d;backFloor=lensFloor;}
+
   }
   if(back<min)avatar.root.visible=false;
   let x=baseX+Math.sin(viewYaw)*back,z=baseZ+Math.cos(viewYaw)*back;
   if(passenger)x=clamp(x,-8.24,-5.88);
-  if(back>=min){cam.position.set(x,confined?1.78:2.12,z);
-  cam.lookAt(baseX-Math.sin(viewYaw)*2.65,(confined?1.44:1.32)+Math.sin(pitch)*1.85,baseZ-Math.cos(viewYaw)*2.65);}
+  if(back>=min){cam.position.set(x,backFloor+(confined?1.78:2.12),z);
+  cam.lookAt(baseX-Math.sin(viewYaw)*2.65,footY+(confined?1.44:1.32)+Math.sin(pitch)*1.85,baseZ-Math.cos(viewYaw)*2.65);}
  }
  route?.update?.({z:(baseZ-route.root.position.z)/SCALE,mode:ride?.phase??'platform'});
  if(ride||kasai){
@@ -400,6 +485,8 @@ function render(dt,advance,elapsed=dt){
   if(baseZ< -1560)route.root.visible=false;
  }
  expressScenery.update(ride??(kasai?kasaiTrain:null),baseZ);
+ park.root.visible=expressScenery.root.visible&&Math.abs(baseZ-KASAI_Z)<1050;
+ if(park.root.visible)park.update({x:baseX,z:baseZ,daylight,elapsed:time});
  seabirds.update({ride,elapsed:rideElapsed,seed:ride?.birdSeed??0,camZ:cam.position.z,daylight});
 
 
@@ -413,7 +500,7 @@ function render(dt,advance,elapsed=dt){
 }
 function loop(now){const elapsed=Math.max(0,(now-last)*.001);const dt=Math.min(elapsed,.055);last=now;if(now-stamp>800){fps=frames*1000/(now-stamp);frames=0;stamp=now;}if(!document.hidden)render(dt,true,elapsed);requestAnimationFrame(loop);}
 window.maihama={
- ready:true, viewState:()=>({third,daylight,passenger:ride?[pos.x,pos.z-ride.z+60]:null,camera:[cam.position.x,cam.position.y,cam.position.z]}), rideState:()=>({phase:ride?.phase??(kasai?'kasaiPlatform':'platform'),service:ride?.service??trains.roots[1].userData.service,station:ride?.station??(kasai?'kasai':null),z:ride?.z??60,dark:ride?.dark??0,door:ride?.door??trains.roots[1].userData.open,canCross:ride?.canCross??trains.roots[1].userData.canCross}),
+ ready:true, viewState:()=>({third,daylight,passenger:ride?[pos.x,pos.z-ride.z+60]:null,camera:[cam.position.x,cam.position.y,cam.position.z]}), rideState:()=>({phase:ride?.phase??(kasai?kamiZone():'platform'),service:ride?.service??(kasai?'local':trains.roots[1].userData.service),station:ride?.station??(kasai?'kasai':null),z:ride?.z??(kasai?KASAI_Z:60),dark:ride?.dark??0,door:ride?.door??(kasai?1:trains.roots[1].userData.open),canCross:ride?.canCross??(kasai?!support:trains.roots[1].userData.canCross)}),
  previewRideElapsed(t){if(!ride)return false;rideElapsed=clamp(+t||0,0,ride.service==='express'?EXPRESS_END:RIDE_END);dirty=true;render(0,false);return true;},
  position:()=>({x:pos.x,y:pos.y,z:pos.z,yaw,pitch,shot:shot?.label}),
  jump, walk:leaveShot, setTime(t){if(ride||kasai)return;track2Offset=0;time=Math.max(0,+t||0);dirty=true;render(0,false);},getTime:()=>time,

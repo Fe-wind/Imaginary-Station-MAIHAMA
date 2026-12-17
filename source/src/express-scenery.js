@@ -10,6 +10,49 @@ export function buildExpressScenery(T,scene){
   const root=new T.Group(), colliders=[],sections=[];
   root.name='葛西臨海公園・荒川放水路橋りょう';root.visible=false;scene.add(root);
   const both=[-1,1], center=-2040, A=2970, B=3816, mid=-5.05, river=-17.6;
+  // JR East's three levels, opposed stair mouths, single bank of gates,
+  // and marine décor. The section heights, openings and exit path here
+  // are game dimensions; no surveyed elevations are available.
+  // https://www.jreast.co.jp/estation/stations/img/floormap/0424_1f-3f.png
+  // https://www.jreast.co.jp/chiba/news/pdf/pre1704_bsl.pdf (p.1)
+  const hall=-5.82, ground=-11.64, street=-28;
+  const topZ=30, footZ=17, upperHalf=1.60, exitX=-12, footX=-25;
+  const tread=.3125, rise=-hall/36, landing=1.75, halfRun=18*tread;
+  const lobbyBlocks=[], exitRails=[-5.4,-2.15,2.15,5.4];
+  const engineRadius=.23;
+  const clip=(a,b,c)=>Math.max(b,Math.min(c,a));
+  const drop=t=>-rise*(clip(t/tread,0,18)+clip((t-halfRun-landing)/tread,0,18));
+  function hallBlock(x,d,w,l){lobbyBlocks.push({x,d,w:w/2+engineRadius,l:l/2+engineRadius});}
+  function platformSolid(x,z){
+    return x>4.94||Math.abs(z-center)>130||(x< -4.92&&Math.abs(z-center)>104)||colliders.some(o=>
+      x>o.minX-engineRadius && x<o.maxX+engineRadius && z>o.minZ-engineRadius && z<o.maxZ+engineRadius);
+  }
+  // Traverse only adjacent surfaces. At a shared X/Z under a platform,
+  // the previous support plane chooses the level, never a teleport trigger.
+  // Zero means ordinary platform/train contact, null means a blocked step.
+  function surface(x,z,prior=0){
+    const d=z-center,a=Math.abs(d);
+    let y;
+    if(a>footZ&&a<topZ&&Math.abs(x)<upperHalf){
+      if(Math.abs(x)>upperHalf-.32 || (d<0&&x>.38))return null;
+      y=drop(topZ-a);
+    }else if(prior>-.14)return 0;
+    else if(x>=exitX&&x<=5.5-engineRadius&&a<=footZ){
+      if(a>footZ-engineRadius&&(Math.abs(x)>upperHalf-.32||(d<0&&x>.38)))return null;
+      if(x<exitX+.32&&(a>5.08||exitRails.some(r=>Math.abs(r-d)<.32)))return null;
+      if(lobbyBlocks.some(b=>Math.abs(x-b.x)<b.w&&Math.abs(d-b.d)<b.l))return null;
+      y=hall;
+    }else if(x<exitX&&x>footX&&a<5.4){
+      if(exitRails.some(r=>Math.abs(r-d)<.32))return null;
+      y=hall+drop(exitX-x);
+    }else if(x<=footX&&x>=street&&a<=5){
+      if(x>footX-.32&&exitRails.some(r=>Math.abs(r-d)<.32))return null;
+      y=ground;
+    }
+    else return null;
+    return Math.abs(y-prior)<.15?y:null;
+  }
+  const walk={surface,platformSolid,center,street,hall,ground,topZ,footZ,exitX,footX};
   let seed=9061;
   const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
   const pick=a=>a[Math.floor(rnd()*a.length)];
@@ -45,6 +88,18 @@ export function buildExpressScenery(T,scene){
     batch.clear();root.add(g);sections.push({g,from,to,service,range});return g;
   }
   function obstacle(x,z,w,d){colliders.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2});}
+  // Subtract both stair shafts from the elevated track slab and platform:
+  // splitting only the decorative tiles leaves a solid ceiling at eye level.
+  function piercedDeck(left,right,y,h,z0,z1,shift,m){
+    const cuts=[z0,...[-topZ,-16,16,topZ].map(d=>center+d).filter(z=>z>z0&&z<z1),z1];
+    for(let i=1;i<cuts.length;i++){
+      const z=(cuts[i]+cuts[i-1])/2,d=cuts[i]-cuts[i-1],a=Math.abs(z-center);
+      if(a>=16&&a<topZ){
+        const l=shift-upperHalf,r=shift+upperHalf;
+        box((l+left)/2,y,z,l-left,h,d,gray,m);box((right+r)/2,y,z,right-r,h,d,gray,m);
+      }else box((left+right)/2,y,z,right-left,h,d,gray,m);
+    }
+  }
   // Only the near rail and its passengers stay fixed. The station and its
   // other three tracks follow the selected path between a pair of turnouts.
   function road(a,b,x,u){
@@ -84,7 +139,8 @@ export function buildExpressScenery(T,scene){
       road(a,b,k.l,h.l);road(a,b,k.r,h.r);
       if(island){road(a,b,k.u,h.u);road(a,b,k.v,h.v);}
       const left=Math.min(k.L,h.L),right=Math.max(k.R,h.R);
-      box((left+right)/2,-1.875,z,right-left,.76,step,bridge?steel:gray);
+      if(island&&Math.abs(z-center)<40) piercedDeck(left,right,-1.875,.76,-b,-a,express?4.8:0,plain);
+      else box((left+right)/2,-1.875,z,right-left,.76,step,bridge?steel:gray);
       for(const side of ['L','R']){
         const x=k[side],u=h[side],w=bridge?.15:.19;
         rod(x,bridge?-.78:-.69,-a,u,bridge?-.78:-.69,-b,w,bridge?steel:gray,plain,bridge?1.38:1.62);
@@ -93,7 +149,7 @@ export function buildExpressScenery(T,scene){
       }
       if(i%3===0){
         const w=k.R-k.L,c=(k.L+k.R)/2;
-        if(!bridge){
+        if(!bridge&&Math.abs(-a-center)>33){
           box(c,-7.14,-a,Math.min(7.8,w*.6),10.1,2.4,gray);
           box(c,-2.96,-a,w*.91,1.53,3.25,gray);
         }
@@ -184,10 +240,10 @@ export function buildExpressScenery(T,scene){
     p.set(x,y,z);sz.set(d,w,1);
     q.setFromEuler(new T.Euler(-Math.PI/2,0,dir*Math.PI/2));put(0xffffff,mat,face);
   }
-  box(0,-.723,center,11,1.43,264,gray,station);
+  piercedDeck(-5.5,5.5,-.723,1.43,center-132,center+132,0,station);
   for(let i=0;i<132;i++){
     const z=center-131+2*i;
-    for(const x of [-3.2,0,3.2])box(x,-.007,z,3.185,.014,1.986,pick([0x948e82,0x968f84,0x97938c,0x8f8b83]),station);
+    for(const x of [-3.2,0,3.2])if(x!==0||Math.abs(z-center)<16||Math.abs(z-center)>topZ)box(x,-.007,z,3.185,.014,1.986,pick([0x948e82,0x968f84,0x97938c,0x8f8b83]),station);
   }
   for(const s of both){
     const info=nameboard(s),back=nameboard(-s);
@@ -254,24 +310,232 @@ export function buildExpressScenery(T,scene){
       }
     }
     for(let i=-4;i<=4;i++){
-      const z=center+4+i*24,x=s*2.07;
+      const z=center+(i===0?12:4+i*24),x=s*2.07;
       stand(x,z,1.66,s,info);
       obstacle(x,z,.23,3.16);
     }
   }
-  // Two stair wells recessed into the slab are represented by enclosures.
-  for(const dir of both){
-    const z=center+dir*28;
-    obstacle(0,z,3.1,9.2);
-    box(0,.61,z,3.08,1.22,9.17,0x347084,station);
-    for(const s of both){
-      sign(mural,s*1.547,.646,z,9.12,1.025,s);
-      box(s*1.50,1.25,z,.123,.12,9.27,white,metal);
-      sign(exit,0,2.75,z+4.62*s,1.8,.45,s,true);
-      for(const t of both)box(t*.68,3.47,z+4.62*s,.038,1.02,.042,steel);
+  // Upper stair halls: an original sea-gradient mosaic, open wells,
+  // handrails, tactile paving, and a separate escalator on the Tokyo side.
+  const guide=(title,en,warning=false)=>label(title,896,164,(c,print)=>{
+    c.fillStyle=warning?'#ffcd35':'#173447';c.fillRect(0,0,896,164);
+    print(title,448,56,72,warning?'#142432':'#fff','700',832);
+    print(en,448,128,37,warning?'#2f3a40':'#91dadd','500',840);
+  });
+  const forPark=guide('↑  出口   臨海公園','Exit   ·   Seaside Park',true);
+  const toTrack=guide('↑  京葉線・武蔵野線','Keiyō Line   ·   Musashino Line');
+  const forLobby=guide('↓  改札口  ・  出口','Ticket Gates  /  Exit',true);
+  const ticket=guide('きっぷうりば','Tickets');
+  const locker=guide('コインロッカー','Coin Lockers');
+  const toilets=guide('お手洗い','Restrooms');
+  const elevator=guide('エレベーター','Elevator');
+  const stopName=guide(N.kasai.ja+'駅',N.kasai.en+' Station');
+  const trim=0x315969, amber=0xf7c53c, jade=0x1b847d, ink=0x20313c;
+  const wall=0xe4e7de, stone=0xc4c6bd, rail=0xd1d8d7;
+  const glass=new T.MeshBasicMaterial({color:0x89c0c7,transparent:true,opacity:.24,depthWrite:false});
+  function hanging(mat,x,y,z,w,h,dir,front=false,roof=3.93){
+    box(x,y,z,front?w+.06:.09,h+.06,front?.09:w+.06,ink,station);
+    for(const s of both)box(x+(front?s*w*.37:0),(y+h*.5+roof)*.5,z+(front?0:s*w*.37),.032,roof-y-h*.5,.032,steel,metal);
+    sign(mat,x+(front?0:dir*.048),y,z+(front?dir*.048:0),w,h,dir,front);
+  }
+  const tile=(x,y,z,w,d)=>box(x,y+.009,z,w,.018,d,amber,station);
+  // A continuous collision slope under two sets of 18 individually nosed
+  // treads and a flat landing. The same 13 m section is used at both levels.
+  function stairs(upper,dir,l,r,mechanical=false){
+    const y0=upper?0:hall, span=r-l, mid=(r+l)*.5;
+    const xyz=(u,y,v)=>upper?[v,y0+y,center+dir*(topZ-u)]:[exitX-u,y0+y,center+v];
+    const slab=(u,top,v,d,h,w,c,m=station)=>box(...xyz(u,top-h*.5,v),upper?w:d,h,upper?d:w,c,m);
+    const hand=(a,b,v,height,size,c,m)=>rod(...xyz(a,drop(a)+height,v),...xyz(b,drop(b)+height,v),size,c,m);
+    const joints=[0,halfRun,halfRun+landing,topZ-footZ];
+    for(let k=0;k<3;k++){
+      const a=joints[k],b=joints[k+1];
+      if(k===1)slab((a+b)*.5,drop(a),mid,b-a,.32,span,stone);
+      else for(let j=0;j<18;j++){
+        const u=a+j*tread,h=drop(u+tread*.5),lip=j===0||j===17;
+        slab(u+tread*.5,h,mid,tread,.31,span,mechanical?0x62696a:j%2?0xc3c4b9:0xbabbb2);
+        slab(u+tread-.035,h+.008,mid,.056,.017,span-.024,mechanical||lip?amber:0x495f68);
+        if(!upper&&j%3===1)slab(u+tread+.004,h-.033,mid,.008,.098,span-.02,[0x35938e,0x3482a4,0x5485b2][j%7%3]);
+        if(mechanical)for(const side of [l+.035,r-.035])slab(u+tread*.5,h+.005,side,tread,.011,.035,amber);
+      }
+      // Tilt the support structure under the stairs, never above the tread.
+      const g=xyz(a,drop(a)-.23,mid),e=xyz(b,drop(b)-.23,mid);
+      const dz=e[2]-g[2],dx=e[0]-g[0],dy=e[1]-g[1];
+      p.set((g[0]+e[0])/2,(g[1]+e[1])/2,(g[2]+e[2])/2);
+      if(upper){sz.set(span,.23,Math.hypot(dy,dz));q.setFromAxisAngle(new T.Vector3(1,0,0),-Math.atan2(dy,dz));}
+      else {sz.set(Math.hypot(dy,dx),.23,span);q.setFromAxisAngle(new T.Vector3(0,0,1),Math.atan2(dy,dx));}
+      put(trim,station);
+      for(const v of [l+.055,r-.055]){
+        for(let j=0;j<(k===1?1:5);j++){
+          const u=a+(b-a)*j/(k===1?1:5);
+          slab(u,drop(u)+.91,v,.06,1.06,.06,trim,metal);
+        }
+        hand(a,b,v,.92,mechanical?.107:.058,mechanical?ink:rail,metal);
+        hand(a,b,v,.67,.036,mechanical?ink:rail,metal);
+        if(mechanical)hand(a,b,v,.35,.31,steel,station);
+      }
     }
-    box(0,1.23,z,2.84,.045,9.07,0x233844);
-    for(let i=0;i<4;i++)box(0,1.255,z+dir*(4.39-i*.36),2.62,.035,.046,0xebe2ae);
+    for(const v of [l+.055,r-.055])slab(13,drop(13)+.91,v,.061,.98,.061,trim,metal);
+  }
+  for(const s of both){
+    const c=center+s*23;
+    stairs(true,s,-1.6,s<0?.66:1.6);
+    if(s<0){
+      stairs(true,s,.66,1.6,true);
+      obstacle(1.13,center+s*topZ,.94,.12);
+    }
+    for(const side of both){
+      const x=side*upperHalf;
+      obstacle(x,c,.115,14);
+      hallBlock(x,s*16.5,.115,1);
+      box(x,(hall+1.12)/2,c,.115,1.12-hall,14,wall,station);
+      box(x,1.14,c,.139,.069,14.04,rail,metal);
+      sign(mural,x+side*.061,.61,c,13.93,.97,side);
+      for(let j=0;j<2;j++){
+        const z=center+s*(19.5+j*7);
+        sign(mural,x-side*.061,-1.09,z,6.98,1.55,-side);
+        sign(mural,x-side*.061,-3.22,z,6.98,1.55,-side);
+        box(x-side*.069,-.18,z,.041,.082,6.97,0xc4f1ec,glow);
+      }
+      for(let j=0;j<7;j++)box(x+side*.063,.53,c-6.95+j*2,.058,1.16,.044,rail,metal);
+    }
+    obstacle(0,center+16*s,3.21,.14);
+    box(0,-.16,center+s*16,3.2,2.51,.133,blue,station);
+    sign(mural,0,.543,center+s*15.93,3.15,1.031,-s,true);
+    box(0,1.13,center+s*16,3.24,.094,.145,rail,metal);
+    hanging(forLobby,0,2.77,center+s*topZ,2.84,.52,s,true);
+    hanging(toTrack,0,hall+2.72,center+s*15.6,2.8,.51,-s,true,-2.34);
+    const arrow=guide((s===1?'←':'→')+'  改札口','Ticket Gates  /  Exit',true);
+    // Upon arriving from +Z the park (-X) is to the left; reverse at -Z.
+    hanging(arrow,0,hall+2.67,center+s*6.08,2.8,.51,s,true,-2.34);
+    tile(0,0,center+s*30.62,3.1,.32);
+    tile(0,0,center+s*31.18,8.95,.24);
+    tile(0,hall,center+s*16.46,3.14,.33);
+    tile(0,hall,center+s*15.94,.255,.875);
+    for(const x of [-3.2,3.2]){
+      hanging(exit,x,2.8,center+s*34,1.7,.43,s,true);
+      for(const a of [51,77,97])hanging(forLobby,x,2.8,center+s*a,2.12,.385,s,true);
+    }
+  }
+  // The lift and the other equipment are architectural landmarks; the
+  // shared walking surface uses the stairs and does not require a button.
+  obstacle(0,center,2.44,3.22);
+  box(0,1.63,center,2.44,3.26,3.22,stone,station);
+  for(const s of both){
+    box(0,1.123,center+s*1.623,1.41,2.245,.044,steel,metal);
+    for(const t of both)box(t*.325,1.08,center+s*1.65,.639,2.16,.037,rail,metal);
+    sign(elevator,0,2.651,center+s*1.617,2.11,.38,s,true);
+    sign(mural,s*1.225,1.52,center,3.18,.88,s);
+  }
+  // 2F ticket hall, seaward clerestory, original marine-themed terrazzo,
+  // rest space, a bank of lockers, ticket dispensers and a staffed window.
+  box(-3.25,hall-.245,center,17.5,.49,34,0xa8aba7,station);
+  for(let i=0;i<17;i++)for(let j=0;j<34;j++)
+    box(-11.46+i*1.025,hall-.003,center-16.5+j,1.018,.017,.991,
+      (i+j)%9===0?0xb0cad0:(i+j)%2?0xd6d7ce:0xd7d9d1,station);
+  box(5.62,hall+1.78,center,.24,3.56,34,wall,station);
+  for(const s of both){
+    box(-6.79,hall+1.78,center+s*17.1,10.42,3.56,.2,wall,station);
+    box(3.54,hall+1.78,center+s*17.1,3.96,3.56,.2,wall,station);
+    sign(mural,-6.8,hall+1.45,center+s*16.988,10.3,1.84,-s,true);
+    sign(mural,5.491,hall+1.5,center+s*8.5,16.99,1.96,-1);
+    box(-12.09,hall+1.75,center+s*11.21,.18,3.5,11.58,0x97bec2,glass);
+    for(let j=0;j<=8;j++)box(-12.08,hall+1.75,center+s*(5.4+j*1.45),.23,3.51,.078,trim,metal);
+    for(const dy of [.265,1.13,3.25])box(-12.08,hall+dy,center+s*11.2,.22,.12,11.6,steel,metal);
+    for(const d of [6.3,14.65])for(const x of [-8.52,3.81]){
+      box(x,hall+1.8,center+d*s,.78,3.6,.78,stone,station);
+      box(x,hall+.43,center+d*s,.818,.86,.818,blue,station);
+      box(x,hall+1.494,center+d*s,.823,.21,.823,0x75ccb9,station);
+      hallBlock(x,d*s,.82,.82);
+      box(x,hall-3.014,center+d*s,.881,5.683,.881,stone,station);
+    }
+    // Closed ends of the gate bank separate the public and paid zones.
+    box(-6,hall+1.758,center+s*10.945,.38,3.516,12.09,wall,station);
+    hallBlock(-6,s*10.945,.38,12.09);
+    sign(mural,-5.804,hall+1.35,center+s*10.95,12.04,1.677,1);
+    tile(-2.13,hall,center+s*7.69,.26,15.52);
+    tile(-1.06,hall,center+s*15.42,2.38,.24);
+    // Two long seat pads and a painted back at the inland wall.
+    box(4.89,hall+.421,center+s*9.815,.65,.177,4.93,0xa37d59,station);
+    box(5.235,hall+.78,center+s*9.815,.12,.55,4.93,0x296b7c,station);
+    for(let i=0;i<5;i++)box(4.87,hall+.237,center+s*(7.64+i*1.08),.47,.47,.085,steel,metal);
+    hallBlock(4.89,s*9.815,.65,4.93);
+  }
+  for(const x of [-10,-3.8,2.05]){
+    for(let i=0;i<7;i++){
+      const z=center-14.4+i*4.8;
+      if(x===2.05&&Math.abs(z-center)>14)continue;
+      box(x,-2.403,z,.389,.115,3.7,steel,metal);box(x,-2.482,z,.28,.046,3.56,0xeafff8,glow);
+    }
+  }
+  tile(-7.102,hall,center,9.772,.28);
+  for(const d of [-4.84,-3.5,-2.16,-.82,.82,2.16,3.5,4.84]){
+    box(-6,hall+.43,center+d,1.736,.86,.33,steel,metal);
+    box(-6,hall+.849,center+d,1.812,.141,.355,ink,station);
+    box(-6,hall+.277,center+d,1.783,.106,.354,jade,station);
+    for(const f of both){
+      box(-6+f*.719,hall+.934,center+d,.306,.06,.295,0x498ac0,glow);
+      box(-6+f*.883,hall+.705,center+d,.04,.182,.23,0x4ed377,glow);
+      box(-6+f*.888,hall+.51,center+d,.035,.046,.219,ink,station);
+      box(-6+f*.253,hall+.66,center+d,.146,.289,.371,ink,station);
+    }
+    hallBlock(-6,d,1.81,.37);
+  }
+  hanging(forPark,-5.15,hall+2.734,center,4.05,.744,1,false,-2.31);
+  hanging(toTrack,-6.83,hall+2.734,center,4.05,.744,-1,false,-2.31);
+  for(let i=0;i<4;i++){
+    const d=-6.33-i*1.07;
+    box(-6.519,hall+.904,center+d,.712,1.8,1.035,0x607a82,station);
+    box(-6.896,hall+1.348,center+d,.062,.586,.806,ink,station);
+    box(-6.934,hall+1.368,center+d,.028,.424,.689,0xbde5cc,glow);
+    box(-6.947,hall+.898,center+d,.114,.17,.924,jade,station);
+    box(-6.981,hall+.674,center+d,.136,.134,.388,ink,metal);
+    hallBlock(-6.735,d,.64,1.03);
+  }
+  sign(ticket,-6.197,hall+2.673,center-7.94,3.97,.73,-1);
+  for(let i=0;i<10;i++)for(let j=0;j<4;j++){
+    const d=6.71+i*.457;
+    box(-6.526,hall+.34+j*.455,center+d,.686,.449,.449,j%2?0x98baba:0x6499a8,station);
+    box(-6.884,hall+.35+j*.455,center+d+.157,.042,.164,.047,ink,metal);
+  }
+  hallBlock(-6.549,8.762,.73,4.625);
+  sign(locker,-6.197,hall+2.597,center+8.78,3.976,.726,-1);
+  sign(toilets,5.48,hall+2.664,center-9,3.63,.667,-1);
+  for(const s of both){
+    const z=center+1.36*s;
+    box(5.133,hall+1.671,z,.73,3.342,2.72,stone,station);
+    box(4.74,hall+1.145,z,.083,2.286,1.85,0xb8c5c7,metal);
+    box(4.684,hall+1.145,z,.044,2.286,.037,steel,metal);
+  }
+  hallBlock(5.11,0,.89,5.44);
+  sign(elevator,4.749,hall+2.623,center,2.63,.479,-1);
+  // Ground-level fan of exit stairs facing the park; the centre channel
+  // is uninterrupted for keyboard, touch and returning walkers.
+  for(let i=1;i<exitRails.length;i++)stairs(false,0,exitRails[i-1],exitRails[i]);
+  box(-18.5,-2.467,center,13.48,.531,11.97,wall,station);
+  for(let j=0;j<4;j++){
+    box(-13.64-j*3.25,-2.77,center,.173,.08,10.89,0xf6fff4,glow);
+    for(const s of both)box(-13.64-j*3.25,-7.121,center+s*5.541,.19,9.036,.23,steel,metal);
+  }
+  hanging(forPark,-11.72,hall+2.558,center,3.314,.606,1,false,-2.30);
+  for(const s of both){
+    const z=center+s*5.584;
+    box(-18.5,-7.164,z,13.19,8.883,.139,0x9badbf,glass);
+    box(-18.5,-9.941,z,13.19,3.398,.166,blue,station);
+    sign(mural,-18.505,-9.121,z-s*.089,13.07,1.72,-s,true);
+    box(-19.42,-2.281,center+s*5.94,11.59,.79,.252,blue,metal);
+    for(const x of [-25.43,-27.74])box(x,ground+.45,center+s*5.378,.08,.91,.084,rail,metal);
+    for(const h of [.47,.91])box(-26.585,ground+h,center+s*5.378,2.37,.052,.057,rail,metal);
+  }
+  box(-26.5,ground-.031,center,3,.081,10.846,0xbfc4c1,station);
+  tile(-26.54,ground,center,2.919,.24);
+  box(-25.101,-5.071,center,.384,5.327,11.482,blue,station);
+  for(let k=0;k<4;k++)box(-25.307,-3.095-k*.266,center,.052,.093,11.474,0x93d8d0,metal);
+  sign(stopName,-25.303,-5.957,center,9.843,1.804,-1);
+  sign(forPark,-24.902,-6.335,center,6.832,1.25,1);
+  for(const s of both){
+    for(const x of [-25.07,-18.64])box(x,-7.07,center+s*5.693,.386,9.08,.352,blue,station);
+    for(const x of [-10,1.5])for(let j=0;j<5;j++)
+      box(x,ground+2.785,center+s*(14+j*4.27),.866,5.57,.908,stone,station);
   }
   for(const dz of [-87,-53,-9,9,53,87]){
     const z=center+dz;obstacle(0,z,1.49,3.57);
@@ -302,21 +566,25 @@ export function buildExpressScenery(T,scene){
     for(let t=-d/2+2;t<d/2;t+=3.72)box(x-side*(w*.5+.057),h*.5-11.63,z+t,.139,h,.224,wall);
   }
   for(const [a,b] of [[1340,1650],[1650,1960],[1960,2270],[2270,2580],[2580,A],[B,4200]]){
-    box(0,-12.3,-(a+b)/2,1120,1.32,b-a,0x657a55);
+    // The park supplies its own land and sea. Do not fill its water with
+    // legacy grass, trees, a road, lamp posts or the old western apartment row.
+    const lo=Math.max(a,1710),hi=Math.min(b,2380);
+    if(lo<hi){
+      box((560+street)/2,-12.3,-(lo+hi)/2,560-street,1.32,hi-lo,0x657a55);
+      if(a<lo)box(0,-12.3,-(a+lo)/2,1120,1.32,lo-a,0x657a55);
+      if(b>hi)box(0,-12.3,-(hi+b)/2,1120,1.32,b-hi,0x657a55);
+    }else box(0,-12.3,-(a+b)/2,1120,1.32,b-a,0x657a55);
     for(let d=a+5;d<b-5;d+=7){
-      tree(-23-rnd()*15,-d,6+rnd()*10);tree(22+rnd()*12,-d,5+rnd()*10);
-      for(let j=0;j<3;j++)tree(-55-rnd()*128,-d+rnd()*8,7+rnd()*11);
+      tree(22+rnd()*12,-d,5+rnd()*10);
+      if(d<1690||d>2400){
+        tree(-23-rnd()*15,-d,6+rnd()*10);
+        for(let j=0;j<3;j++)tree(-55-rnd()*128,-d+rnd()*8,7+rnd()*11);
+      }else if(Math.abs(d+center)>39)tree(-21-rnd()*3,-d,5+rnd()*5);
     }
     for(let d=a+19;d<b-14;d+=35){
       building(96+rnd()*24,-d,26,21+rnd()*9,13+rnd()*49);
       building(149+rnd()*47,-d-3,24,27,20+rnd()*47);
-      if(a>2300)building(-87-rnd()*27,-d,28,27,14+rnd()*9);
-    }
-    if(a>=1650&&a<2300){
-      box(-49,-11.56,-(a+b)/2,8,.18,b-a,0x99978b);
-      for(let i=a+7;i<b;i+=14){
-        box(-45,-8.2,-i,.128,6.8,.128,steel);box(-45,-4.78,-i,.48,.21,.48,0xffefc1,glow);
-      }
+      if(d>2400)building(-87-rnd()*27,-d,28,27,14+rnd()*9);
     }
     finish('葛西臨海公園・街区と緑地 '+a,a,b);
   }
@@ -510,7 +778,7 @@ export function buildExpressScenery(T,scene){
       lanes[i].position.y=distance>A-100&&distance<B+100?-3.27:-3.79;
     }
   }
-  return {root,update,colliders};
+  return {root,update,colliders,walk};
 }
 function makeEstuary(T,rnd,direction){
   const signal=new Uint8Array(256*256*2);

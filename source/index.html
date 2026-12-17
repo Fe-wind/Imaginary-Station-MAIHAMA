@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#172127">
-<meta name="application-version" content="0.1.2">
-<title>南舞浜駅3D v0.1.2</title>
+<meta name="application-version" content="0.2.0">
+<title>南舞浜駅3D v0.2.0</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <canvas id="world" tabindex="0" aria-label="南舞浜駅の三次元ホーム"></canvas>
 <div id="load" role="status">南舞浜のホームを準備中…</div>
 <header><div class="station"><b class="code">JE<br><span id="stationNumber">07</span></b><div><strong id="stationName">南舞浜</strong><small id="stationLatin">MINAMI-MAIHAMA</small></div></div><button id="open" aria-expanded="false" aria-controls="panel" aria-keyshortcuts="P">操作と設定 [P]</button></header>
-<main id="intro" hidden><section><p class="kicker">JR 京葉線 · 非公式の3D再現 · v0.1.2</p><h1>南舞浜駅を歩く。</h1><p>柱の間を抜けて、ホームの端まで。高架を行き交う列車を、目の高さで眺める。</p><button id="start">ホームを歩く</button><p class="keyhint">PC：WASDで移動、マウスで見回す、Shift長押しでダッシュ、Vで視点変更<br>スマホ：画面をスワイプ、左下のボタンで移動</p></section></main>
+<main id="intro" hidden><section><p class="kicker">JR 京葉線 · 非公式の3D再現 · v0.2.0</p><h1>南舞浜駅を歩く。</h1><p>柱の間を抜けて、ホームの端まで。高架を行き交う列車を、目の高さで眺める。</p><button id="start">ホームを歩く</button><p class="keyhint">PC：WASDで移動、マウスで見回す、Shift長押しでダッシュ、Vで視点変更<br>スマホ：画面をスワイプ、左下のボタンで移動</p></section></main>
 <div class="viewmenu" id="viewmenu" hidden><button id="walk" hidden>散策に戻る</button><span id="loc"></span></div>
 <aside id="panel" hidden>
 <p class="kicker">視点を選ぶ</p>
@@ -24,7 +24,7 @@
 <p class="kicker">景色の時間帯</p><div id="dayModes" class="grid"><button data-day="morning">朝</button><button data-day="noon">昼</button><button data-day="sunset" aria-pressed="true">夕方</button><button data-day="night">夜</button></div><p class="kicker">視点・表示</p><button id="perspective" aria-pressed="false">TPS（三人称）</button><div class="grid"><button id="quality" aria-pressed="false">軽量表示</button><button id="bob" aria-pressed="true">歩行の揺れ</button></div>
 <button id="clearTrainGlass" aria-pressed="false">窓：リアルタイム反射</button>
 <button id="sound" aria-pressed="false">音を消す</button>
-<p class="keyhint">P：操作パネル · V：一人称／三人称 · Esc：マウス固定解除 · R：中央へ · Shift長押し：ダッシュ<br>寸法の一部と運行は再現用の近似です。 · v0.1.2</p>
+<p class="keyhint">P：操作パネル · V：一人称／三人称 · Esc：マウス固定解除 · R：中央へ · Shift長押し：ダッシュ<br>寸法の一部と運行は再現用の近似です。 · v0.2.0</p>
 </aside>
 
 <div id="rideControls" hidden><span id="rideStatus" role="status"></span><button id="muteRide" aria-pressed="false" hidden>消音</button><small id="rideKeys" hidden></small></div>
