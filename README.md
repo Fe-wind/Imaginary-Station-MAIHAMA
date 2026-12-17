@@ -7,10 +7,8 @@
 
 ## 遊び方
 
-1. [南舞浜駅3D.html](南舞浜駅3D.html) を開き、GitHubの「Download raw file」ボタンで保存します。
+1. [南舞浜駅3D.html](https://github.com/Fe-wind/Imaginary-Station-MAIHAMA/blob/main/%E5%8D%97%E8%88%9E%E6%B5%9C%E9%A7%853D.html) ダウンロード。
 2. 保存したHTMLファイルをChromeやEdgeなどのWebGL 2対応ブラウザで開けば遊べます。インストールもビルドも不要です。
-
-開発時のみ：ソースフォルダ（source）で `node build.mjs` を実行すると、単体版を再生成できます。
 
 ## バージョン
 
