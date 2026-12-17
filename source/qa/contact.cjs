@@ -3,7 +3,7 @@ const {launch}=require('./browser.cjs'), {resolve}=require('node:path'), {pathTo
  const p=await b.newPage({offline:true,viewport:{width:680,height:460},locale:'ja-JP'});
  const errs=[], reqs=[];p.on('pageerror',e=>errs.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url()))reqs.push(r.url())});
  await p.clock.install();await p.clock.pauseAt(new Date(Date.now()+750));
- await p.goto(pathToFileURL(resolve('舞浜駅3D_オフライン.html')).href,{waitUntil:'load',timeout:120000});
+ await p.goto(pathToFileURL(resolve(__dirname,'../../南舞浜駅3D.html')).href,{waitUntil:'load',timeout:120000});
  const c=id=>p.locator('#'+id).click({timeout:120000});const get=()=>p.evaluate(()=>({p:maihama.position(),r:maihama.rideState(),v:maihama.viewState()}));
  await c('start');
  await p.keyboard.down('w');await p.clock.fastForward(54);await p.keyboard.up('w');let s=await get();
