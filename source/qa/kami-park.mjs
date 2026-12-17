@@ -6,7 +6,7 @@ import {buildPark} from '../src/kami-park.js';
 const {createCanvas}=createRequire(import.meta.url)('@napi-rs/canvas');
 globalThis.document={createElement:()=>createCanvas(1,1)};
 const s=new T.Scene(),park=buildPark(T,s);
-const {root,floor,solid,location,update}=park;
+const {root,floor,solid,location,parkGuide,update}=park;
 const z0=-2040, base=-11.64;
 assert.equal(root.visible,false);root.visible=true;
 for(let i=-5;i<=5;i++){
@@ -51,3 +51,25 @@ root.traverse(o=>{
   if(o.geometry)assert.ok(o.geometry.attributes.position.array.every(Number.isFinite),'invalid vertex: '+o.name);
 });
 console.log('PASS park: '+samples+' route samples, ascent/return, collision, 4 day parts, '+instances+' instances');
+
+// Follow the actual directions from both sides of each barrier, not just a
+// hand-authored path. The station arrow must never point through a wall.
+function followStation(d,u){
+  let x=-d,z=z0-u;
+  for(let step=0;step<6000;step++){
+    if(x>=-28)return;
+    const next=parkGuide(x,z);
+    assert.ok(next,'no route at '+[d,u,x,z]);
+    const dx=next.x-x,dz=next.z-z,dist=Math.hypot(dx,dz);
+    assert.ok(dist>1e-5,'station arrow stalled at '+[x,z]);
+    const move=Math.min(.24,dist);
+    const X=x+dx*move/dist,Z=z+dz*move/dist;
+    assert.ok(!solid(X,Z),'station arrow crosses obstacle at '+[d,u,X,Z]);
+    assert.ok(Math.abs(floor(X,Z)-floor(x,z))<.15,'station arrow crosses floor edge');
+    x=X;z=Z;
+  }
+  assert.fail('station route never arrived '+[d,u,x,z]);
+}
+for(const p of [[90,0],[46,13],[46,-13],[325,-5],[325,-36],[680,0],[680,140],[557,85],
+ [491,-100],[117,202],[204,-104],[188,-291],[387,-303],[490,-151]])followStation(...p);
+console.log('PASS station return directions from 14 locations, including both gallery ends, beach and bird sanctuary');

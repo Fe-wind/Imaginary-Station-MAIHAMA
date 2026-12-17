@@ -39,3 +39,6 @@ body.riding #rideControls{bottom:4.3rem}
  #rideStatus:not(:empty){white-space:normal}
  .rideSpeeds button{padding-inline:.3rem}
 }
+
+#parkBearing{background:#111e25eb;border:1px solid #71828c88;border-radius:50%;width:1.6rem;height:1.6rem;display:grid;place-items:center;font-size:1.2rem;color:#ffd180;line-height:1}
+#parkBearing[hidden]{display:none}

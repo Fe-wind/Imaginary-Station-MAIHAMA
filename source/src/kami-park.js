@@ -733,6 +733,85 @@ export function buildPark(T,scene){
   }
   finish('園界の生垣',210,0,643);
 
+  // Wayfinding follows walkable terrain, not the straight compass bearing
+  // across the fountain, the seawall or the glass gallery. Coordinates are
+  // in the park's local metre grid; no teleports or collision changes.
+  const guideNodes=[
+    [28,0],[42,0],[42,13],[78,13],[78,0],[42,-13],[78,-13],
+    [93,0],[153,0],[185,0],[287,0],[325,0],[491,0],[491,85],[680,85],
+    [161,75],[165,109],[154,156],[116,165],[117,189],[117,202],
+    [183,-79],[195,-119],[204,-104],[100,-46],[126,-120],[148,-214],[188,-291],
+    [286,-301],[387,-303],[437,-236],[490,-151],[291,-22],[325,-22],[325,-5],[325,-36],
+  ];
+  function walkSegment(a,b){
+    const dx=b[0]-a[0],du=b[1]-a[1],n=Math.max(1,Math.ceil(Math.hypot(dx,du)/.075));
+    let last=floor(-a[0],Z-a[1]);
+    for(let i=1;i<=n;i++){
+      const d=a[0]+dx*i/n,u=a[1]+du*i/n,x=-d,z=Z-u,h=floor(x,z);
+      if(solid(x,z)||Math.abs(h-last)>.10)return false;
+      last=h;
+    }
+    return true;
+  }
+  let guideOptions;
+  const metres=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+  function parkGuide(x,z){
+    // Cache the route every metre. Recompute the HUD bearing every frame.
+    const p=[-x,Z-z];
+    const [d,u]=p;
+    // Keep the guidance aligned to the bridge before committing to the crossing.
+    if(d>=507.2&&d<=630&&Math.abs(u-85)<3.4){
+      if(Math.abs(u-85)>.55)return {x,z:Z-85};
+      return {x:-492,z:Z-85};
+    }
+    if(d>618&&Math.abs(u-85)>2.0&&walkSegment(p,[631,85]))return {x:-631,z:Z-85};
+    // Use the sides of the fountain as lanes. Diagonal shortcuts around
+    // its circular rim can alternate when the HUD rounds a bearing to 45°.
+    if(d>=41.5&&d<79&&Math.abs(u)>4&&Math.abs(u)<15){
+      const side=Math.sign(u);
+      if(d>43&&Math.abs(u)<12)return {x,z:Z-side*13.2};
+      if(d>43)return {x:-42,z:Z-u};
+      return {x,z:Z};
+    }
+    if(parkGuide.last&&metres(p,parkGuide.last)<.8)return parkGuide.target;
+    if(!guideOptions){
+      const edges=[
+        [0,1,2,3,4,7,8,9,10,11,12,13,14],[1,5,6,4],
+        [8,15,16,17,18,19,20],[9,21,22,23],[7,24,25,26,27,28,29,30,31],
+        [10,32,33,34],[33,35],[15,17],
+      ];
+      const adj=guideNodes.map(()=>[]);
+      for(const line of edges) for(let j=1;j<line.length;j++){
+        const a=line[j-1],b=line[j];
+        if(walkSegment(guideNodes[a],guideNodes[b])){adj[a].push(b);adj[b].push(a);}
+      }
+      const cost=guideNodes.map(()=>Infinity),todo=new Set(guideNodes.keys());
+      cost[0]=0;
+      while(todo.size){
+        let a=-1;
+        for(const j of todo)if(a<0||cost[a]>cost[j])a=j;
+        if(!Number.isFinite(cost[a]))break;
+        todo.delete(a);
+        for(const j of adj[a])cost[j]=Math.min(cost[j],cost[a]+metres(guideNodes[a],guideNodes[j]));
+      }
+      guideOptions=guideNodes.map((node,i)=>({node,i,cost:cost[i]})).filter(o=>Number.isFinite(o.cost));
+    }
+    let chosen=null;
+    if(p[0]<34&&Math.abs(p[1])<4.5)chosen=[26.5,0];
+    else{
+      // Candidate scoring accounts for the remaining route; a visible but
+      // farther node need not be an unnecessary detour.
+      const candidates=guideOptions.map(o=>({...o,len:metres(p,o.node)}))
+        .filter(o=>o.len>1.15&&o.len<235).sort((a,b)=>a.cost+a.len-b.cost-b.len);
+      for(const o of candidates){
+        if(walkSegment(p,o.node)){chosen=o.node;break;}
+      }
+    }
+    parkGuide.last=p;
+    return parkGuide.target=chosen?{x:-chosen[0],z:Z-chosen[1]}:null;
+  }
+
+
   // Convert the plan to the actual walking surface. +d is +local X and
   // +u is +local Z. Plane UV.y decreases toward the right-hand side.
   const turf=new T.PlaneGeometry(480,670,96,134);turf.rotateX(-PI/2);
@@ -824,5 +903,5 @@ export function buildPark(T,scene){
     jetMaterial.color.set(night?0x77cef5:0xd8f3fe);
     pattern.offset.set(.016*elapsed,.012*elapsed);
   }
-  return {root,solid,floor,location,update};
+  return {root,solid,floor,location,parkGuide,update};
 }

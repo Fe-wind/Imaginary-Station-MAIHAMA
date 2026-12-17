@@ -74,11 +74,14 @@ function kamiZone(){
 }
 // Relative bearings keep the direction understandable after alighting at
 // either end of the platform, and when turning around to find the station.
-function toward(x,z){
+function bearing(x,z){
  const dx=x-pos.x,dz=z-pos.z;
  const across=dx*Math.cos(yaw)-dz*Math.sin(yaw);
  const forward=-dx*Math.sin(yaw)-dz*Math.cos(yaw);
- return '↑↗→↘↓↙←↖'[(Math.round(Math.atan2(across,forward)*4/Math.PI)+8)%8];
+ return Math.atan2(across,forward);
+}
+function toward(x,z){
+ return '↑↗→↘↓↙←↖'[(Math.round(bearing(x,z)*4/Math.PI)+8)%8];
 }
 function kamiGuide(){
  const d=pos.z-KASAI_Z,a=Math.abs(d),side=d<0?-1:1;
@@ -121,7 +124,10 @@ function kamiGuide(){
  }
  case 'kasaiExitStairs':return back?dir(-10,d)+' 2F 改札へ':dir(-27,d)+' 1F 臨海公園へ';
  case 'kasaiPlaza':return '1F 駅前  ·  '+(back?dir(-24.3,d)+' 改札へ':dir(-38,0)+' 臨海公園');
- default:return park.location(pos.x,pos.z)+'  ·  '+dir(-26.5,0)+' 駅';
+ default:{
+   const next=park.parkGuide(pos.x,pos.z);
+   return park.location(pos.x,pos.z)+(next?'  ·  駅への道':'  ·  園路の案内板を確認');
+ }
  }
 }
 let third=false, daylight='sunset',track2Offset=0;
@@ -187,6 +193,10 @@ function openDoor(z,max){
  return Math.abs(train.position.z-60)<=.045&&trainAvailable(train.userData)?nearestDoor(z,max):null;
 }
 function rideUI(){
+ const arrow=$('parkBearing');
+ const next=kasai&&!ride&&kamiZone()==='park'?park.parkGuide(pos.x,pos.z):null;
+ arrow.hidden=!next;
+ if(next)arrow.style.transform='rotate('+bearing(next.x,next.z).toFixed(3)+'rad)';
  const can=!ride&&!shot&&active&&!clean&&pos.x<-3.75&&openDoor(pos.z,.78)!==null;
  const arrived=ride?.phase==='arrived';
  document.body.classList.toggle('arrived',arrived);
