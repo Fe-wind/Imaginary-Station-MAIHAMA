@@ -3,11 +3,11 @@
 
 ## 南舞浜駅3D
 
-架空の駅「南舞浜」を歩き、列車に乗って車窓を眺める、非公式の3Dブラウザゲームです。列車の運行はフィクションです。
+架空の駅「南舞浜」中心としたフィクション体験です。
 
 ## 遊び方
 
-1. [南舞浜駅3D.html](https://github.com/Fe-wind/Imaginary-Station-MAIHAMA/blob/main/%E5%8D%97%E8%88%9E%E6%B5%9C%E9%A7%853D.html) ダウンロード。
+1. [南舞浜駅3D.html](https://github.com/Fe-wind/Imaginary-Station-MAIHAMA/blob/main/%E5%8D%97%E8%88%9E%E6%B5%9C%E9%A7%853D.html) をダウンロード。
 2. 保存したHTMLファイルをChromeやEdgeなどのWebGL 2対応ブラウザで開けば遊べます。インストールもビルドも不要です。
 
 ## バージョン
