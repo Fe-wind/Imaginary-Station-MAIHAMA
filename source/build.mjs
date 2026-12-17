@@ -29,7 +29,10 @@ for(const p of sources){
 }
 const js=out.join('\n').replace(/<\/script/gi,'<\\/script');
 const css=await read('style.css');
-const html=(await read('index.html')).replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+css+'</style>').replace('<script type="module" src="src/app.js"></script>',()=>'<script>\n'+js+'\n</script>');
+const {version}=JSON.parse(await read('package.json'));
+const entry=await read('index.html');
+if(!entry.includes('<meta name="application-version" content="'+version+'">') || !entry.includes('<title>南舞浜駅3D v'+version+'</title>') || entry.split('· v'+version).length!==3)throw Error('Version mismatch in index.html');
+const html=entry.replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+css+'</style>').replace('<script type="module" src="src/app.js"></script>',()=>'<script>\n'+js+'\n</script>');
 const notices = (await Promise.all(['LICENSE','vendor/THREE-LICENSE.txt'].map(read))).join('\n\n');
 await writeFile(new URL('../南舞浜駅3D.html', import.meta.url), html.replace(/<!doctype html>/i, tag => tag + '\n<!--\n' + notices + '\n-->'));
 for(const block of out)new Function(block);

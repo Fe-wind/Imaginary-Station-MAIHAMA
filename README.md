@@ -7,10 +7,14 @@
 
 ## 遊び方
 
-1. [南舞浜駅3D.html](../南舞浜駅3D.html) を開き、GitHubの「Download raw file」ボタンで保存します。
+1. [南舞浜駅3D.html](南舞浜駅3D.html) を開き、GitHubの「Download raw file」ボタンで保存します。
 2. 保存したHTMLファイルをChromeやEdgeなどのWebGL 2対応ブラウザで開けば遊べます。インストールもビルドも不要です。
 
-開発時のみ：このフォルダで `node build.mjs` を実行すると、単体版を再生成できます。
+開発時のみ：ソースフォルダ（source）で `node build.mjs` を実行すると、単体版を再生成できます。
+
+## バージョン
+
+現行版：**v0.1.0**。変更内容は[更新履歴](source/CHANGELOG.md)、旧版のHTMLは[ファイルの履歴](https://github.com/Fe-wind/Imaginary-Station-MAIHAMA/commits/main/南舞浜駅3D.html)から確認できます。
 
 ## 操作
 
@@ -33,7 +37,7 @@
 
 ## License / ライセンス
 
-本リポジトリに含まれる独自のソースコード（HTML/CSS/JavaScriptの構造やロジック）については、[MIT License](LICENSE) の下で公開します。
+本リポジトリに含まれる独自のソースコード（HTML/CSS/JavaScriptの構造やロジック）については、[MIT License](source/LICENSE) の下で公開します。
 
 ただし、上記の通り**二次創作的表現および原作由来の要素はMIT Licenseの対象外（All Rights Reserved）**となります。コードを再利用・改変される場合は、必ず『ゼーガペイン』に関連する固有のテキストや表現をすべて削除・差し替えの上でご利用ください。
 
