@@ -184,8 +184,7 @@ function shadeUnderRoof(scene) {
     mat.customProgramCacheKey = () => key + ':maihamaRoof';
     mat.onBeforeCompile = function (shader, renderer) {
       previous.call(this, shader, renderer);
-      shader.uniforms.clearTrainGlass = clear;
-    shader.fragmentShader = 'uniform float clearTrainGlass;\n' + shader.fragmentShader.replace('#include <aomap_fragment>', /* glsl */ `
+      shader.fragmentShader = shader.fragmentShader.replace('#include <aomap_fragment>', /* glsl */ `
         #include <aomap_fragment>
         // Sky fraction hidden by the roof, approximated as an infinite strip
         // in cross-section, fading out at both ends of the platform.
@@ -219,7 +218,8 @@ function reflectedGlass(material, clear) {
   // for that, reduce the opaque paint-like diffuse term, and strengthen the
   // Fresnel effect at grazing angles without a separate transmission pass.
   material.onBeforeCompile = shader => {
-    shader.fragmentShader = shader.fragmentShader.replace('#include <aomap_fragment>', /* glsl */ `
+    shader.uniforms.clearTrainGlass = clear;
+    shader.fragmentShader = 'uniform float clearTrainGlass;\n' + shader.fragmentShader.replace('#include <aomap_fragment>', /* glsl */ `
       #include <aomap_fragment>
       float edgeGlass = 1. - clamp(dot(geometryNormal, geometryViewDir), 0., 1.);
       float grazingGlass = edgeGlass * edgeGlass * edgeGlass;
