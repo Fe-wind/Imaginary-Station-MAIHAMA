@@ -1,0 +1,8 @@
+node_modules/
+__pycache__/
+*.ppm
+*.png
+*.zip
+*版.html
+*オフライン.html
+制作用_実在駅・架空駅対応表.md
