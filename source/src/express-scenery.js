@@ -8,7 +8,7 @@ import {STATION_NAMES as N} from './station-names.js';
 // 110 m Langer girder above deck. Gradients and lateral offsets simplified.
 export function buildExpressScenery(T,scene){
   const root=new T.Group(), colliders=[],sections=[];
-  root.name='葛西臨海公園・荒川放水路橋りょう';root.visible=false;scene.add(root);
+  root.name='上舞浜・荒川放水路橋りょう';root.visible=false;scene.add(root);
   const both=[-1,1], center=-2040, A=2970, B=3816, mid=-5.05, river=-17.6;
   // JR East's three levels, opposed stair mouths, single bank of gates,
   // and marine décor. The section heights, openings and exit path here
@@ -59,7 +59,7 @@ export function buildExpressScenery(T,scene){
   const cube=new T.BoxGeometry(),leaf=new T.IcosahedronGeometry(1,0);
   const plain=new T.MeshLambertMaterial({name:'臨海線・外景',emissive:0x17191c});
   const metal=new T.MeshStandardMaterial({name:'臨海線・鋼材',roughness:.57,metalness:.19});
-  const station=new T.MeshStandardMaterial({name:'葛西臨海公園・屋根下',roughness:.83,emissive:0x282827});
+  const station=new T.MeshStandardMaterial({name:'上舞浜・屋根下',roughness:.83,emissive:0x282827});
   const glow=new T.MeshBasicMaterial({name:'湾岸の光',color:new T.Color(1.85,1.8,1.7)});
   const lights=new T.MeshBasicMaterial({name:'観覧車の灯り'});
   const axis=new T.Vector3(0,1,0),p=new T.Vector3(),sz=new T.Vector3();
@@ -189,7 +189,7 @@ export function buildExpressScenery(T,scene){
     q.setFromAxisAngle(axis,front?(dir===1?0:Math.PI):dir*Math.PI/2);put(0xffffff,mat,face);
   }
   function nameboard(s){
-    return label('葛西臨海公園・駅名標',1024,288,(c,print)=>{
+    return label('上舞浜・駅名標',1024,288,(c,print)=>{
       c.fillStyle='#faf9ef';c.fillRect(0,0,1024,288);
       c.fillStyle='#b92447';c.fillRect(24,22,124,121);c.fillRect(0,174,1024,44);
       c.fillStyle='#fff';c.fillRect(32,61,108,73);
@@ -218,7 +218,7 @@ export function buildExpressScenery(T,scene){
   const platformNumber=both.map(s=>label('番線標',768,160,(c,print)=>{
     c.fillStyle='#172b39';c.fillRect(0,0,768,160);c.fillStyle='#bb2543';c.fillRect(0,0,135,160);
     print(s===-1?'2':'1',67,84,113,'white');
-    print(s===-1?'新木場・東京方面':N.maihama.ja+'・蘇我方面',448,55,54,'white');
+    print(s===-1?'次駅・東京方面':N.maihama.ja+'・蘇我方面',448,55,54,'white');
     print(s===-1?'for Shin-Kiba & Tokyo':'for '+N.maihama.en+' & Soga',448,119,32,'#dfe8e4','500');
   }));
   const exit=label('改札口',512,128,(c,print)=>{
@@ -547,7 +547,7 @@ export function buildExpressScenery(T,scene){
       for(const t of both)box(.41*s,.218,z+1.22*t,.169,.43,.11,steel,metal);
     }
   }
-  const island=finish('JE 06  葛西臨海公園・島式ホーム',1908,2172);
+  const island=finish('JE 06  上舞浜・島式ホーム',1908,2172);
 
   function tree(x,z,h){
     box(x,-11.64+h*.27,z,.063*h,h*.54,.064*h,0x615441);
@@ -586,7 +586,7 @@ export function buildExpressScenery(T,scene){
       building(149+rnd()*47,-d-3,24,27,20+rnd()*47);
       if(d>2400)building(-87-rnd()*27,-d,28,27,14+rnd()*9);
     }
-    finish('葛西臨海公園・街区と緑地 '+a,a,b);
+    finish('上舞浜・街区と緑地 '+a,a,b);
   }
   // A single source-sized waterfront wheel (111 m diameter, 68 cabins).
   // https://www.senyo.co.jp/kasai/giant_wheel.html
@@ -739,7 +739,7 @@ export function buildExpressScenery(T,scene){
   box(2.65,1.95,-3922,5.16,7.22,.2,0x060a11);
   box(2.65,5.69,-3921.12,6.35,1.05,2.25,gray);
   for(const s of both)box(2.65+s*2.86,1.68,-3921.12,.65,7.63,2.25,gray);
-  finish('新木場方の坑口と擁壁',3918,3924);
+  finish('次駅方の坑口と擁壁',3918,3924);
   const sun=scene.children.find(o=>o.isDirectionalLight),direction=new T.Vector3(.8,.3,-.48);
   const water=makeEstuary(T,rnd,direction);water.position.set(0,river,-(A+B)/2);root.add(water);
   const bridgePlate=label('河川橋名標',768,172,(c,print)=>{

@@ -12,7 +12,7 @@
 
 ## バージョン
 
-現行版：**v0.2.2**。変更内容は[更新履歴](source/CHANGELOG.md)、旧版のHTMLは[ファイルの履歴](https://github.com/Fe-wind/Imaginary-Station-MAIHAMA/commits/main/南舞浜駅3D.html)から確認できます。
+現行版：**v0.2.3**。変更内容は[更新履歴](source/CHANGELOG.md)、旧版のHTMLは[ファイルの履歴](https://github.com/Fe-wind/Imaginary-Station-MAIHAMA/commits/main/南舞浜駅3D.html)から確認できます。
 
 上舞浜で降りたら、ホーム中央付近の階段から改札を抜け、公園側出口へ。噴水の先に園路と海辺があります。
 

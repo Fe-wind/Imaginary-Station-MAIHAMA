@@ -64,7 +64,10 @@ export function buildPark(T,scene){
     if(d>618)return '西なぎさ';
     if(d>507)return 'なぎさ橋';
     if(d>460)return '海辺の遊歩道';
-    if(u< -190&&d>160)return '鳥類園';
+    if(u< -190&&d>160){
+      if(d>240&&d<254&&u> -217&&u< -203)return '鳥類園・池の観察窓';
+      return '鳥類園';
+    }
     if(u< -52&&d>135&&d<370)return '水族園前';
     if(u>140&&d<238)return '大観覧車前';
     if(u>64&&d<265)return '芝生広場';
@@ -593,13 +596,56 @@ export function buildPark(T,scene){
   for(const x of [247,346]){
     for(const f of signs){
       box(x+f*4.7,1.27,-217,.207,2.54,.206,0x533b2f);
-      box(x,1.34+f*.67,-217,9.5,.94,.14,0x835e43);
+      const wideWindow=x===247&&f>0;
+      box(x,wideWindow?2.17:1.34+f*.67,-217,9.5,wideWindow?.64:.94,.14,0x835e43);
     }
     box(x,2.56,-216.3,10.4,.17,3.52,dark);
     for(let i=-4;i<=4;i++)box(x+i,1.3,-217,.088,2.4,.196,0x513a31);
     obstacle(x,-217,9.7,.24);
   }
   board(201,-213,'鳥類園','WETLAND TRAIL');
+  board(242,-211,'池の観察窓','WATCHING WINDOW',-1,2.2,.62,1.23);
+  path(3,[[213,-209],[228,-205],[244,-205],[247,-214]]);
+  // A quiet, optional reward at the first viewing screen. Small geometry,
+  // no copied assets, and no running animation outside the wetland vicinity.
+  const birdGeometry=new T.SphereGeometry(1,8,5);
+  const creamBird=new T.MeshLambertMaterial({color:0xf3ebd1});
+  const greyBird=new T.MeshLambertMaterial({color:0x8f815e});
+  const bills=new T.MeshLambertMaterial({color:0xbd8a4c});
+  const wetlandBirds=[];
+  for(let i=0;i<9;i++){
+    const bird=new T.Group();bird.name='観察窓・水鳥 '+i;bird.visible=false;root.add(bird);
+    const body=add(birdGeometry,i<4?greyBird:creamBird,'胴',0,0,0,bird);
+    body.scale.set(.236,.127,.391);
+    const head=add(birdGeometry,creamBird,'頭',0,.156,-.251,bird);
+    head.scale.set(.095,.111,.11);
+    const bill=add(birdGeometry,bills,'くちばし',0,.137,-.382,bird);
+    bill.scale.set(.051,.027,.09);
+    const wings=[];
+    for(const side of signs){
+      const wing=new T.Group();wing.position.set(side*.11,.057,0);bird.add(wing);
+      const tip=add(birdGeometry,creamBird,'翼',side*.36,0,.024,wing);
+      tip.scale.set(.49,.033,.145);wings.push(wing);
+    }
+    wetlandBirds.push({bird,wings});
+  }
+  function updateWetland(d,u,daylight,elapsed){
+    const near=sq(d-247)+sq(u+217)<sq(105);
+    const flight=daylight==='sunset', count=flight?7:daylight==='morning'?5:daylight==='noon'?2:0;
+    for(let i=0;i<wetlandBirds.length;i++){
+      const {bird,wings}=wetlandBirds[i];bird.visible=near&&i<count;
+      if(!bird.visible)continue;
+      const a=elapsed*(flight?.24:.052)+i*(flight?.17:1.116);
+      const r=flight?25+i%3:6+(i%3)*4.5;
+      const span=flight?15:6+i%2*3;
+      bird.position.set(244+Math.cos(a)*r,flight?2.6+(i%3)*.56+.24*Math.sin(a*3):.09+.02*Math.sin(elapsed*2+i),-253+Math.sin(a)*span);
+      bird.rotation.y=Math.atan2(r*Math.sin(a),-span*Math.cos(a));
+      for(let j=0;j<wings.length;j++){
+        wings[j].visible=flight;
+        wings[j].rotation.z=(j===0?-1:1)*(.16+.48*Math.sin(elapsed*9+i*.73));
+      }
+    }
+  }
   finish('ふたつの池と観察窓・蓮池',297,-48,509);
 
   // Seawall promenade, cable-stayed pedestrian bridge and crescent of
@@ -896,6 +942,7 @@ export function buildPark(T,scene){
     for(const part of parts)part.group.visible=sq(-x-part.d)+sq(Z-z-part.u)<sq(part.r);
     plume.visible=drops.visible=plaza.visible||aquarium.visible;
     if(plume.visible)fountain(elapsed);
+    updateWetland(-x,Z-z,daylight,elapsed);
     const night=daylight==='night'||(daylight==null&&(sun?.intensity??5)<1);
     lamp.color.setScalar(night?3.72:.61);jetMaterial.opacity=night?.62:.61;
     foam.color.setScalar(night?.125:.58+.11*Math.sin(elapsed*1.68));

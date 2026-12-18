@@ -73,3 +73,24 @@ function followStation(d,u){
 for(const p of [[90,0],[46,13],[46,-13],[325,-5],[325,-36],[680,0],[680,140],[557,85],
  [491,-100],[117,202],[204,-104],[188,-291],[387,-303],[490,-151]])followStation(...p);
 console.log('PASS station return directions from 14 locations, including both gallery ends, beach and bird sanctuary');
+
+route('observation window spur',[[213,-209],[228,-205],[244,-205],[247,-215]]);
+assert.equal(location(-247,z0+215),'鳥類園・池の観察窓');
+const birds=root.children.filter(o=>o.name.startsWith('観察窓・水鳥'));
+const visible=(daylight,elapsed=10,x=-247,z=z0+214)=>{
+  update({x,z,daylight,elapsed});return birds.filter(b=>b.visible);
+};
+let previous;
+for(const [day,count] of [['morning',5],['noon',2],['sunset',7],['night',0]]){
+  const group=visible(day);
+  assert.equal(group.length,count);
+  if(!count)continue;
+  const first=group[0], p=first.position.clone(), wings=first.children.filter(c=>c.isGroup);
+  assert.ok(wings.every(w=>w.visible===(day==='sunset')));
+  assert.ok(day==='sunset'?p.y>2:p.y<.2);
+  visible(day,15);assert.ok(p.distanceTo(first.position)>.1);
+  if(previous)assert.notEqual(group.length,previous);previous=group.length;
+}
+assert.equal(visible('sunset',10,-491,z0).length,0);
+followStation(247,-215);
+console.log('PASS accessible observation window, time-specific birds, no night/distant draw and way back');
