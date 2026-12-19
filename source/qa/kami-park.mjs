@@ -94,3 +94,38 @@ for(const [day,count] of [['morning',5],['noon',2],['sunset',7],['night',0]]){
 assert.equal(visible('sunset',10,-491,z0).length,0);
 followStation(247,-215);
 console.log('PASS accessible observation window, time-specific birds, no night/distant draw and way back');
+
+// From the same actual opening, quantify projected size and use opaque
+// geometry raycasts against the screen and near-shore reeds. Sample 5 s
+// with the FPS height and with the TPS camera backed up and raised.
+root.updateMatrixWorld(true);
+const screens=s.getObjectByName('ふたつの池と観察窓・蓮池').children;
+for(const [view,eye,look] of [
+  ['FPS',[-247,base+1.62,z0+215],[-247,base+1.39,z0+235]],
+  ['TPS',[-247,base+2.12,z0+212.55],[-247,base+1.32,z0+217.65]]
+]){
+  const cam=new T.PerspectiveCamera(65,16/9,.095,780);cam.position.set(...eye);cam.lookAt(...look);cam.updateMatrixWorld(true);
+  for(const mode of ['morning','sunset']){
+    let hits=0,max=0;
+    for(let i=0;i<=12;i++){
+      const birds=visible(mode,i*5/12,-247,z0+215);root.updateMatrixWorld(true);
+      for(const b of birds){
+        const body=b.getObjectByName('胴');
+        const pts=[[-.20,.08,0],[.2,.08,0],[0,.08,-.23],[0,.08,.23]].map(v=>b.localToWorld(new T.Vector3(...v)));
+        const px=pts.map(p=>p.clone().project(cam));
+        const width=(Math.max(...px.map(p=>p.x))-Math.min(...px.map(p=>p.x)))*640;
+        const height=(Math.max(...px.map(p=>p.y))-Math.min(...px.map(p=>p.y)))*360;
+        const clear=pts.filter((p,j)=>{
+          if(Math.abs(px[j].x)>1||Math.abs(px[j].y)>1)return false;
+          const delta=p.clone().sub(cam.position),dist=delta.length();
+          const ray=new T.Raycaster(cam.position,delta.normalize(),.095,dist-.04);
+          return !ray.intersectObjects(screens,false).length;
+        }).length;
+        assert.ok(body);
+        if(clear>=2){hits++;max=Math.max(max,width,height);}
+      }
+    }
+    console.log(view,mode,'visible samples',hits,'body pixels at 1280x720',max.toFixed(1));
+    assert.ok(hits>=20 && max>=(mode==='morning'?(view==='FPS'?12:10):7),view+' '+mode+' sightline');
+  }
+}

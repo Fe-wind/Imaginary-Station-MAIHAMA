@@ -578,7 +578,10 @@ export function buildPark(T,scene){
       const t=i*TAU/110,r=.971+random()*.055,x=d+r*a*Math.cos(t),z=u+r*b*Math.sin(t);
       for(let k=0;k<3;k++){
         const h=(.43+.89*random())*(lotus?.62:1);
-        line([x,.012,z],[x+random()*.77-.38,h,z+random()-.5],.059,choose([0x907e41,0x626b29,0x71843e]),leaf);
+        const tip=[x+random()*.77-.38,h,z+random()-.5];
+        const stem=choose([0x907e41,0x626b29,0x71843e]);
+        // Preserve seeded vegetation elsewhere; expose one narrow sightline.
+        if(d!==244||z< -233||x<238||x>253)line([x,.012,z],tip,.059,stem,leaf);
       }
       if(lotus){
         box(d+.78*a*Math.cos(t),.04,u+.78*b*Math.sin(t),.51,.025,.38,0x3c763e,leaf,pole,t);
@@ -597,7 +600,7 @@ export function buildPark(T,scene){
     for(const f of signs){
       box(x+f*4.7,1.27,-217,.207,2.54,.206,0x533b2f);
       const wideWindow=x===247&&f>0;
-      box(x,wideWindow?2.17:1.34+f*.67,-217,9.5,wideWindow?.64:.94,.14,0x835e43);
+      box(x,wideWindow?2.36:1.34+f*.67,-217,9.5,wideWindow?.24:.94,.14,0x835e43);
     }
     box(x,2.56,-216.3,10.4,.17,3.52,dark);
     for(let i=-4;i<=4;i++)box(x+i,1.3,-217,.088,2.4,.196,0x513a31);
@@ -613,6 +616,13 @@ export function buildPark(T,scene){
   const greyBird=new T.MeshLambertMaterial({color:0x8f815e});
   const bills=new T.MeshLambertMaterial({color:0xbd8a4c});
   const wetlandBirds=[];
+  // Thin, low-contrast V behind swimming birds; world metres, no sprite or HUD.
+  const wakeMat=new T.MeshBasicMaterial({color:0xb7d4c7,transparent:true,opacity:.38,depthWrite:false});
+  const wakeGeometry=new T.BufferGeometry();
+  wakeGeometry.setAttribute('position',new T.Float32BufferAttribute([
+    0,0,0, -.57,0,1.48, -.44,0,1.48,
+    0,0,0, .44,0,1.48, .57,0,1.48
+  ],3));wakeMat.side=T.DoubleSide;
   for(let i=0;i<9;i++){
     const bird=new T.Group();bird.name='観察窓・水鳥 '+i;bird.visible=false;root.add(bird);
     const body=add(birdGeometry,i<4?greyBird:creamBird,'胴',0,0,0,bird);
@@ -627,19 +637,32 @@ export function buildPark(T,scene){
       const tip=add(birdGeometry,creamBird,'翼',side*.36,0,.024,wing);
       tip.scale.set(.49,.033,.145);wings.push(wing);
     }
-    wetlandBirds.push({bird,wings});
+    const wake=add(wakeGeometry,wakeMat,'水面のひき波',0,0,0,root);
+    wake.visible=false;wetlandBirds.push({bird,wings,wake});
   }
   function updateWetland(d,u,daylight,elapsed){
     const near=sq(d-247)+sq(u+217)<sq(105);
     const flight=daylight==='sunset', count=flight?7:daylight==='morning'?5:daylight==='noon'?2:0;
     for(let i=0;i<wetlandBirds.length;i++){
-      const {bird,wings}=wetlandBirds[i];bird.visible=near&&i<count;
+      const {bird,wings,wake}=wetlandBirds[i];bird.visible=near&&i<count;wake.visible=bird.visible&&!flight;
       if(!bird.visible)continue;
       const a=elapsed*(flight?.24:.052)+i*(flight?.17:1.116);
       const r=flight?25+i%3:6+(i%3)*4.5;
       const span=flight?15:6+i%2*3;
-      bird.position.set(244+Math.cos(a)*r,flight?2.6+(i%3)*.56+.24*Math.sin(a*3):.09+.02*Math.sin(elapsed*2+i),-253+Math.sin(a)*span);
-      bird.rotation.y=Math.atan2(r*Math.sin(a),-span*Math.cos(a));
+      if(daylight==='morning'&&i<3){
+        // Near-side oval, kept within the pond and out of the reed bank.
+        const b=elapsed*.066+.66+i*.41,r1=11.8+i*1.25,r2=3.7+i*.35;
+        bird.position.set(246+Math.sin(b)*r1,.088+.014*Math.sin(elapsed*2+i),-237.15+Math.cos(b)*r2);
+        bird.rotation.y=Math.atan2(-r1*Math.cos(b),r2*Math.sin(b));
+      }else{
+        bird.position.set(244+Math.cos(a)*r,flight?2.1+(i%3)*.32+.24*Math.sin(a*3):.09+.02*Math.sin(elapsed*2+i),-253+Math.sin(a)*span);
+        bird.rotation.y=Math.atan2(r*Math.sin(a),-span*Math.cos(a));
+      }
+      if(wake.visible){
+        wake.position.copy(bird.position);wake.position.y=.025;
+        wake.rotation.y=bird.rotation.y;
+        wake.scale.setScalar(.93+.14*Math.sin(i+elapsed*2.1));
+      }
       for(let j=0;j<wings.length;j++){
         wings[j].visible=flight;
         wings[j].rotation.z=(j===0?-1:1)*(.16+.48*Math.sin(elapsed*9+i*.73));
