@@ -58,3 +58,8 @@ body.riding #rideControls{bottom:4.3rem}
 .tune-message{font-size:.75rem;color:#ffd899;margin:0}
 .tune-message:empty{display:none}
 #studioControls button[aria-pressed=true]{background:#ffda9e;color:#172127}
+
+.tune-compare-bar{position:sticky;top:-.75rem;z-index:2;padding:.4rem .2rem .28rem;background:#152329;border-bottom:1px solid #79929b65}
+.tune-compare-label{color:#ffd899;margin:.3rem 0 0;font-size:.77rem}
+#studioControls :is(input,select,button):focus-visible,.tune-studio summary:focus-visible,.tune-group summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media(pointer:coarse){.tune-compare-bar .tune-actions button,#studioControls select,#studioControls input[type=text]{min-height:44px}}

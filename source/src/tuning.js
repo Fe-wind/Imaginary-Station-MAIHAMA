@@ -137,9 +137,13 @@ export function mountTuning(host,controller,atlas=[]){
  const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e;};
  const add=(parent,tag,text,cls)=>parent.appendChild(el(tag,text,cls));
  const action=(p,text,fn)=>{const b=add(p,'button',text);b.type='button';b.onclick=fn;return b;};
- const toolbar=add(host,'div',null,'tune-actions');
+ const bar=add(host,'div',null,'tune-compare-bar');
+ const toolbar=add(bar,'div',null,'tune-actions');
  const compare=action(toolbar,'変更前を表示',()=>{controller.compare();sync();});
  action(toolbar,'現在を比較基準に',()=>{note(controller.capture(),'比較基準に設定');sync();});
+ compare.setAttribute('aria-keyshortcuts','B');
+ compare.title='B：変更前／変更後を切替';
+ const indicator=add(bar,'p',null,'tune-compare-label');
  const msg=add(host,'p',null,'tune-message');msg.setAttribute('role','status');
  const select=add(host,'select');select.setAttribute('aria-label','プリセット');
  const buttonRow=add(host,'div',null,'tune-actions');
@@ -235,7 +239,7 @@ export function mountTuning(host,controller,atlas=[]){
   const {before,draft,baseline}=controller.state();
   compare.setAttribute('aria-pressed',String(before));
   compare.textContent=before?'変更後に戻す':'変更前を表示';
-  compare.title=before?'現在は比較基準を表示中':'同じ視点で比較基準を表示';
+  indicator.textContent=(before?'表示中：変更前':'表示中：変更後')+' ｜ Bで切替';
   for(const [k,{id,input,out,value}] of materialInputs){
    const v=(before?baseline:draft).materials?.[id]?.[k];
    input.value=String(v??value);out.textContent=v===undefined?'元の値':String(v);

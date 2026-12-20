@@ -37,7 +37,11 @@ slider('exposure',1.5);slider('fov',15); slider('shadows',1); slider('fog',3);ru
 const after=app.studioView();
 assert.ok(after.exposure>base.exposure);assert.equal(after.fov,base.fov+15);
 assert.equal(after.shadows,false);assert.ok(after.fog>base.fog*2.8);
-button('変更前を表示').onclick();run();assert.deepEqual(app.studioView(),base);
+tap('KeyB');assert.equal(app.studioState().before,false);
+get('studio').open=true;tap('KeyB');run();assert.deepEqual(app.studioView(),base);
+assert.equal(app.studioState().before,true);
+for(const f of keyboard.keydown)f({key:'b',code:'KeyB',target:{matches:()=>true},preventDefault(){}});
+assert.equal(app.studioState().before,true);
 button('変更後に戻す').onclick();run();assert.deepEqual(app.studioView(),after);
 button('標準値に戻す').onclick();run();assert.deepEqual(app.studioView(),base);
 assert.equal(get('clearTrainGlass').attrs['aria-pressed'],'true');assert.equal(saved.size,0);

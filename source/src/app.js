@@ -473,6 +473,7 @@ function move(dt){
 const handled=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
 addEventListener('keydown',e=>{
  if(e.key==='Escape'){if(clean)quietView(false);showPanel(false);keys.clear();return;}
+ if(e.code==='KeyB'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!$('panel').hidden&&$('studio').open&&!e.target?.matches?.('input:not([type=range]), textarea, select, [contenteditable=true]')){e.preventDefault();tuning.compare();return;}
  if(e.target?.matches?.('input, textarea, select, [contenteditable=true]'))return;
  if(e.code==='KeyP'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();showPanel($('panel').hidden);keys.clear();return;}
  if(!active||!$('panel').hidden)return;
