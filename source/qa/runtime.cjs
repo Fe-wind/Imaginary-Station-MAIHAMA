@@ -7,6 +7,8 @@ class Target{
  addEventListener(k,f){(this.events[k]??=[]).push(f);}
  emit(k,e){for(const f of this.events[k]??[])f(e);}
  setAttribute(k,v){this.attrs[k]=v;}
+ appendChild(child){(this.children??=[]).push(child);return child;}
+ replaceChildren(){this.children=[];}
  focus(){}
 }
 const get=id=>targets.get(id)??(targets.set(id,new Target(id)),targets.get(id));
@@ -25,6 +27,19 @@ const ui=id=>get(id).onclick(), k=(type,code,repeat=false)=>(keyboard[type]??[])
 const pressTouch=id=>{get(id).onpointerdown({button:0,preventDefault(){}});get(id).onclick({detail:1});};
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,a+' != '+b);
 tap('KeyP');assert.equal(get('panel').hidden,false);
+const findAll=(root,fn)=>[...(fn(root)?[root]:[]),...(root.children??[]).flatMap(c=>findAll(c,fn))];
+const studio=get('studioControls'), field=id=>findAll(studio,n=>n.dataset.tune===id)[0];
+const button=label=>findAll(studio,n=>n.textContent===label&&n.type==='button')[0];
+const slider=(id,value)=>{const f=field(id);f.value=String(value);f.oninput();};
+assert.ok(app.studioView().materials>60);
+const base=app.studioView();
+slider('exposure',1.5);slider('fov',15); slider('shadows',1); slider('fog',3);run();
+const after=app.studioView();
+assert.ok(after.exposure>base.exposure);assert.equal(after.fov,base.fov+15);
+assert.equal(after.shadows,false);assert.ok(after.fog>base.fog*2.8);
+button('変更前を表示').onclick();run();assert.deepEqual(app.studioView(),base);
+button('変更後に戻す').onclick();run();assert.deepEqual(app.studioView(),after);
+button('標準値に戻す').onclick();run();assert.deepEqual(app.studioView(),base);
 assert.equal(get('clearTrainGlass').attrs['aria-pressed'],'true');assert.equal(saved.size,0);
 assert.match(get('clearTrainGlass').textContent,/反射なし/);
 ui('clearTrainGlass');assert.equal(get('clearTrainGlass').attrs['aria-pressed'],'false');

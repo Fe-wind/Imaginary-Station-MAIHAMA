@@ -309,14 +309,14 @@ export function buildRideScenery(T, scene) {
 
   // Distance as a clock keeps all the moving pieces in sync with pause, seek
   // and replay. No new timers, animation loops or off-screen render targets.
-  function update({z}) {
+  function update({z,waves}) {
     root.visible = z < -151;
     if (!root.visible) return;
     for (const {group,nearZ,farZ} of sections)
       group.visible = z<nearZ+378 && z>farZ-378;
     const t=(-z-680)/31.25;
     water.visible = z<start+378 && z>end-378;
-    water.material.uniforms.phase.value=t;
+    water.material.uniforms.phase.value=t*(waves?.rate??1)+(waves?.offset??0);
     boat.position.set(-69+t*3.21,river+.049*Math.sin(t*1.92),-666-t*.89);
     traffic.forEach((lane,i)=>{lane.position.z=both[i]*t*14;});
   }

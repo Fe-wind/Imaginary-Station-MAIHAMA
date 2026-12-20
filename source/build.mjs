@@ -2,7 +2,7 @@ import {readFile,writeFile} from 'node:fs/promises';
 const read=p=>readFile(p,'utf8');
 // The project modules and pinned Three.js files are bundled locally with
 // isolated scopes. No npm install or network access is required.
-const sources=['vendor/three.core.js','vendor/three.module.js','src/station-names.js','src/station.js','src/doors.js','src/services.js','src/trains.js','src/lighting.js','src/ride-audio.js','src/station-audio.js','src/ride.js','src/avatar.js','src/tunnel.js','src/ride-scenery.js','src/contact.js','src/school.js','src/express-scenery.js','src/kami-park.js','src/seabirds.js','src/app.js'];
+const sources=['vendor/three.core.js','vendor/three.module.js','src/station-names.js','src/station.js','src/doors.js','src/services.js','src/trains.js','src/lighting.js','src/ride-audio.js','src/station-audio.js','src/ride.js','src/avatar.js','src/tunnel.js','src/ride-scenery.js','src/contact.js','src/school.js','src/express-scenery.js','src/kami-park.js','src/seabirds.js','src/tuning.js','src/visual-effects.js','src/app.js'];
 const refs=new Map(sources.map((p,i)=>[p,'__m'+i]));
 const dependencies=new Map([['./three.core.js',refs.get(sources[0])],['../vendor/three.module.js',refs.get(sources[1])],...sources.slice(2).map(p=>['./'+p.split('/').at(-1),refs.get(p)])]);
 const out=[];

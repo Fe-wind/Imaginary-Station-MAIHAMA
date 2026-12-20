@@ -24,7 +24,7 @@ export function buildTunnel(T,scene){
   grain.generateMipmaps=grain.needsUpdate=true;
   const material=new T.ShaderMaterial({
     name:'覆工 / 常設灯と坑口からの光',
-    uniforms:{grain:{value:grain},ambient:{value:1},inside:{value:0},
+    uniforms:{grain:{value:grain},ambient:{value:1},inside:{value:0}, lampScale:{value:1},
       skyColor:{value:scene.fog?.color||new T.Color(0xc3daeb)}},
     vertexShader:`
       varying vec3 bore, tint, face;
@@ -39,7 +39,7 @@ export function buildTunnel(T,scene){
       }`,
     fragmentShader:`
       uniform sampler2D grain;
-      uniform float ambient, inside;
+      uniform float ambient, inside, lampScale;
       uniform vec3 skyColor;
       varying vec3 bore,tint,face;
       varying float depth;
@@ -70,7 +70,7 @@ export function buildTunnel(T,scene){
         // Inside the tunnel, only the light fittings read. Keep the
         // physical shell as an occluder; do not brighten it with pools.
         vec3 col=mix(tint*lighting*wet*shade,vec3(.00005),smoothstep(-.7,1.3,edge));
-        if(max(tint.r,max(tint.g,tint.b))>1.01) col=tint;
+        if(max(tint.r,max(tint.g,tint.b))>1.01) col=tint*lampScale;
         float haze=(1.-exp(-.000030*depth*depth))*(1.-.94*inside);
         col=mix(col,mix(skyColor,vec3(.009,.016,.026),max(inside,smoothstep(9.,45.,edge))),haze);
         gl_FragColor=vec4(col,1.);
@@ -219,5 +219,5 @@ export function buildTunnel(T,scene){
     for(const [pane,alpha] of glassPanes)pane.opacity=alpha*(1-.55*enclosed);
     return enclosed;
   }
-  return {root,update};
+  return {root,update,setLampScale(v){material.uniforms.lampScale.value=v;}};
 }

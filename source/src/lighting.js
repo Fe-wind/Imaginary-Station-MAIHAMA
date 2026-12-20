@@ -81,7 +81,7 @@ function makeSky(T, sunDirection, night) {
     fog: false,
     allowOverride: false,
     uniforms: { sunDir: { value: sunDirection }, field: { value: noise },
-      night, cloudOffset:{value:new T.Vector2()}, ...palette },
+      night, cloudOffset:{value:new T.Vector2()}, cloudShift:{value:0}, skyGain:{value:1}, skyTint:{value:new T.Color(0xffffff)}, cloudGain:{value:1}, discGain:{value:1}, horizonTint:{value:new T.Color(0xffffff)},zenithTint:{value:new T.Color(0xffffff)}, ...palette },
     vertexShader: /* glsl */ `
       varying vec3 ray;
       void main() {
@@ -96,7 +96,8 @@ function makeSky(T, sunDirection, night) {
       uniform vec3 sunDir;
       uniform sampler2D field;
       uniform vec2 cloudOffset;
-      uniform float night;
+      uniform float night, cloudShift, skyGain, cloudGain, discGain;
+      uniform vec3 skyTint, horizonTint, zenithTint;
       uniform vec3 horizon, halo, low, high, haze, darkCloud, litCloud;
       uniform vec3 edge, rim, wisps, aureole, disc, ground;
 
@@ -127,7 +128,7 @@ function makeSky(T, sunDirection, night) {
 
         // Linear HDR radiance; the display path tone-maps it exactly once.
         vec3 clearSky = mix(low, high, 1. - exp(-2.9 * h));
-        vec3 c = mix(mix(horizon, halo, axial), clearSky, 1. - exp(-6.2 * h));
+        vec3 c = mix(mix(horizon, halo, axial)*horizonTint, clearSky*zenithTint, 1. - exp(-6.2 * h));
         c += haze * exp(-3.85 * dist);
         if (night > .5) {
           // Stereographic coordinates avoid a seam when looking straight up.
@@ -146,20 +147,20 @@ function makeSky(T, sunDirection, night) {
         vec2 density = cloud(p);
         vec2 ahead = cloud(p + sunDir.xz * .19);
         float lit = clamp(.54 + 3.25 * (density.r - ahead.r), 0., 1.);
-        float cover = smoothstep(.51, .713, density.r + .20 * (density.g - .5));
+        float cover = smoothstep(.51-cloudShift*.28, .713-cloudShift*.28, density.r + .20 * (density.g - .5));
         cover *= smoothstep(.016, .14, h) * (.96 - .51 * exp(-7. * dist));
         vec3 shade = mix(darkCloud, litCloud, axial);
-        c = mix(c, mix(shade, mix(edge, rim, axial), lit), cover);
-        c += wisps * smoothstep(.63, .82, density.g)
+        c = mix(c, mix(shade, mix(edge, rim, axial), lit)*cloudGain, cover);
+        c += wisps * cloudGain * smoothstep(.63, .82, density.g)
           * smoothstep(.06, .4, h) * (1. - cover);
 
         // Broad atmospheric glow and a small bright disc, aligned with the
         // shadow-casting light. Direct sunlight is evaluated separately.
         c += aureole * (1. - cover * .62)
           * (2.6 * exp(-15. * dist) + 4.6 * exp(-54. * dist));
-        c += disc * (1. - smoothstep(.004 + night*.004, .0075 + night*.004, dist));
+        c += disc * discGain * (1. - smoothstep(.004 + night*.004, .0075 + night*.004, dist));
         c = mix(ground, c, exp(29. * min(d.y, 0.)));
-        gl_FragColor = vec4(c, 1.);
+        gl_FragColor = vec4(c * skyTint * skyGain, 1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }
@@ -213,13 +214,15 @@ function shadeUnderRoof(scene) {
 }
 
 
-function reflectedGlass(material, clear) {
+function reflectedGlass(material, clear, transmission, reflection) {
   // Transparent alpha blending also dims the reflected radiance. Compensate
   // for that, reduce the opaque paint-like diffuse term, and strengthen the
   // Fresnel effect at grazing angles without a separate transmission pass.
   material.onBeforeCompile = shader => {
     shader.uniforms.clearTrainGlass = clear;
-    shader.fragmentShader = 'uniform float clearTrainGlass;\n' + shader.fragmentShader.replace('#include <aomap_fragment>', /* glsl */ `
+    shader.uniforms.studioTransmission = transmission;
+    shader.uniforms.studioReflection = reflection;
+    shader.fragmentShader = 'uniform float clearTrainGlass, studioTransmission, studioReflection;\n' + shader.fragmentShader.replace('#include <aomap_fragment>', /* glsl */ `
       #include <aomap_fragment>
       float edgeGlass = 1. - clamp(dot(geometryNormal, geometryViewDir), 0., 1.);
       float grazingGlass = edgeGlass * edgeGlass * edgeGlass;
@@ -227,11 +230,14 @@ function reflectedGlass(material, clear) {
       reflectedLight.indirectDiffuse *= .32;
       reflectedLight.indirectSpecular *= mix(2.6, .80, grazingGlass);
       diffuseColor.a = mix(diffuseColor.a, .98, grazingGlass);
+      reflectedLight.directSpecular *= studioReflection;
+      reflectedLight.indirectSpecular *= studioReflection;
       if (clearTrainGlass > .5) {
         reflectedLight.directSpecular = vec3(0.);
         reflectedLight.indirectSpecular = vec3(0.);
         diffuseColor.a = .055;
       }
+      diffuseColor.a = clamp(diffuseColor.a-studioTransmission, .003, .999);
     `);
   };
 }
@@ -241,7 +247,7 @@ export function buildLighting(THREE, scene, renderer) {
   const direction = new T.Vector3(.83, .286, -.48).normalize();
   const night = {value:0};
   const sky = makeSky(T, direction, night);
-  let period = PERIODS.sunset, baseExposure = period.exposure;
+  let period = PERIODS.sunset, baseExposure = period.exposure, settings=null, clock=0, currentPeriod=null;
   const sun = new T.DirectionalLight(0xffbd78, 6.1);
   const bounce = new T.HemisphereLight(0xddeaff, 0xffecdd, .53);
   sun.name = '西日';
@@ -282,12 +288,12 @@ export function buildLighting(THREE, scene, renderer) {
     low = !!reduced;
     const w = Math.min(renderer.capabilities.maxTextureSize, low ? 1536 : 3072);
     shadow.mapSize.set(w, low ? 384 : 768);
-    shadow.radius = low ? .82 : 1.12;
-    shadow.normalBias = low ? .034 : .021;
+    shadow.radius = (low ? .82 : 1.12)*(settings?.softness??1);
+    shadow.normalBias = (low ? .034 : .021)*(settings?.shadowBias??1);
     // Move the shadow camera in whole texels, approximately every five metres.
     // Direction and light-space vertical coordinate are invariant along Z.
     sc.up.set(-direction.y, direction.x, 0).normalize();
-    const texel = (sc.right - sc.left) / (w * Math.hypot(direction.x, direction.y));
+    const texel = (sc.right - sc.left) / (w * Math.max(.035,Math.hypot(direction.x, direction.y)));
     step = Math.max(1, Math.round(5 / texel)) * texel;
     const previous = Number.isFinite(center) ? center : 0;
     center = NaN;
@@ -318,7 +324,33 @@ export function buildLighting(THREE, scene, renderer) {
   // Live cube captures are used for windows only. The station probe is
   // retained for steel, so bodywork and reflections have independent costs.
   const localProbes = [];
-  const clearGlass = {value:0};
+  const clearGlass = {value:0}, transmission={value:0}, reflection={value:1};
+  const lampGain={value:1}, waterGain={value:1}, waterReflection={value:1}, waterGlint={value:1}, waterTint={value:new T.Color(0xffffff)};
+  const tint=new T.Color();
+  function refreshStudio(){
+    if(!settings)return;
+    const v=settings, u=sky.material.uniforms;
+    u.cloudShift.value=v.cloud;u.skyGain.value=v.sky;u.skyTint.value.set(v.skyColor);
+    u.horizonTint.value.set(v.horizonTint);u.zenithTint.value.set(v.zenithTint);u.cloudGain.value=v.cloudLight;u.discGain.value=v.sunDisc;
+    sun.intensity=period.direct[1]*v.sun;
+    sun.color.setHex(period.direct[0]).multiply(tint.set(v.sunTint));
+    bounce.color.setHex(period.hemi[0]).multiply(tint.set(v.skyTint));
+    bounce.groundColor.setHex(period.hemi[1]).multiply(tint.set(v.groundTint));
+    bounce.intensity=period.hemi[hasHDR?2:3]*v.bounce;
+    scene.fog.density=period.fog[1]*v.fog;
+    scene.fog.color.setHex(period.fog[0]).multiply(tint.set(v.fogTint));
+    scene.environmentIntensity=period.ibl*v.ibl;
+    shadow.intensity=v.shadow;shadow.normalBias=(low?.034:.021)*v.shadowBias;shadow.radius=(low?.82:1.12)*v.softness;
+    lampGain.value=v.lamps;waterGain.value=v.waterRough;waterReflection.value=v.waterReflection;waterGlint.value=v.waterGlint;waterTint.value.set(v.waterTint);
+    transmission.value=v.glass;reflection.value=v.reflection;
+    for(const {material,intensity} of localProbes)material.envMapIntensity=intensity*period.probes*v.ibl;
+  }
+  function setStudio(v,id){
+    const directionChanged=!settings||v.azimuth!==settings.azimuth||v.elevation!==settings.elevation;
+    settings=v;
+    if(currentPeriod!==id||directionChanged)setTimeOfDay(id);
+    else refreshStudio();
+  }
   const canCapture=hasHDR && typeof renderer.getRenderTarget==='function';
   let captureNow=-Infinity, activeProbe=null;
   const probePosition=new T.Vector3();
@@ -334,7 +366,15 @@ export function buildLighting(THREE, scene, renderer) {
   function prepareMaterial(mat) {
     if (!mat || wired.has(mat)) return;
     wired.add(mat);
-    if (mat.isShaderMaterial && mat.name.includes('旧江戸川')) {
+    if(mat.isShaderMaterial && /旧江戸川|荒川河口/.test(mat.name)){
+      Object.assign(mat.uniforms,{studioWaterGain:waterGain,studioWaterReflection:waterReflection,studioWaterGlint:waterGlint,studioWaterTint:waterTint});
+      mat.fragmentShader='uniform float studioWaterGain,studioWaterReflection,studioWaterGlint;\nuniform vec3 studioWaterTint;\n'+
+        mat.fragmentShader
+          .replace(/(vec2 slope=[^;]+);/,'$1*studioWaterGain;')
+          .replace(/(vec3 col=mix\([^;]+,)(\.[0-9]+\+\.[0-9]+\*(?:edge|fresnel))\);/,'$1clamp(($2)*studioWaterReflection,0.,1.));')
+          .replace(/(col\+=)([^;]+);/,'$1($2)*studioWaterGlint;')
+          .replace('vec4(col,1.)','vec4(col*studioWaterTint,1.)');
+      if(mat.name.includes('荒川河口')){mat.needsUpdate=true;return;}
       // The route is built after the station. Keep the original animated wave
       // field, bridge mask and Fresnel amount; supply this sky's light vector.
       Object.assign(mat.uniforms, water, {water_sun:{value:direction}});
@@ -355,15 +395,17 @@ export function buildLighting(THREE, scene, renderer) {
     const route = mat.name === '沿線 / 街区・堤防';
     const facade = mat.name === '金属 / satin' || route;
     const train = mat.name.startsWith('train:');
-    if (mat.transparent || mat.name === '灯具' || mat.name === '照明付案内板') return;
+    if (mat.transparent) return;
     const previous = mat.onBeforeCompile, key = mat.customProgramCacheKey();
     mat.customProgramCacheKey = () => key + ':platform-light:' + [cabin,train,route,facade].join();
     mat.onBeforeCompile = function(shader, renderer) {
       previous.call(this, shader, renderer);
       shader.uniforms.platformNight = night;
-      shader.fragmentShader = 'uniform float platformNight;\n' + shader.fragmentShader.replace(
+      shader.uniforms.studioLamps=lampGain;
+      shader.fragmentShader = 'uniform float platformNight, studioLamps;\n' + shader.fragmentShader.replace(
         '#include <aomap_fragment>', /* glsl */ `
         #include <aomap_fragment>
+        ${mat.name==='灯具'||mat.name==='照明付案内板'||mat.name.startsWith('train:lamp')?'totalEmissiveRadiance *= studioLamps;':''}
         if (platformNight > .5) {
           vec3 posL = cameraPosition - vViewPosition * mat3(viewMatrix);
           vec3 normL = normal * mat3(viewMatrix);
@@ -372,7 +414,7 @@ export function buildLighting(THREE, scene, renderer) {
           // The ceiling strips travel with the car rather than fading out on
           // the bridge. Keep the upholstery, straps and notices distinguishable.
           reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(.61,.59,.53) *
-            (.80 + .13*normL.y + .12*smoothstep(.0,1.95,posL.y));
+            (.80 + .13*normL.y + .12*smoothstep(.0,1.95,posL.y)) * studioLamps;
           ` : route ? `
           totalEmissiveRadiance *= .13;
           // Lit rim and cabins of the distant observation wheel.
@@ -397,7 +439,7 @@ export function buildLighting(THREE, scene, renderer) {
             beam += .22 * (1.-smoothstep(1.34,1.49,abs(axL-7.15)))
               * smoothstep(-.2,.27,posL.y) * (1.-smoothstep(2.27,2.58,posL.y));
           ` : ''}
-          reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(.98,1.,.925) * beam;
+          reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(.98,1.,.925) * beam * studioLamps;
           `}
           ${facade ? `
           // Break distant ribbon windows into uneven occupied and dark rooms.
@@ -425,7 +467,8 @@ export function buildLighting(THREE, scene, renderer) {
 
   function setTimeOfDay(id) {
     if (!Object.hasOwn(PERIODS,id)) return false;
-    period = PERIODS[id];
+    const changed=currentPeriod!==id;
+    currentPeriod=id;period = PERIODS[id];
     night.value = id === 'night' ? 1 : 0;
     const u = sky.material.uniforms;
     for (const [k,v] of Object.entries(period.sky)) u[k].value.set(...v);
@@ -434,6 +477,11 @@ export function buildLighting(THREE, scene, renderer) {
     sky.name = period.name+'の空';
     sun.name = period.source;
     direction.set(...period.direction).normalize();
+    if(settings&&(settings.azimuth||settings.elevation)){
+      const az=Math.atan2(direction.x,direction.z)+settings.azimuth*Math.PI/180;
+      const el=T.MathUtils.clamp(Math.asin(direction.y)+settings.elevation*Math.PI/180,.035,1.55);
+      direction.set(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el));
+    }
     sun.color.setHex(period.direct[0]);
     sun.intensity = period.direct[1];
     bounce.color.setHex(period.hemi[0]);
@@ -447,7 +495,8 @@ export function buildLighting(THREE, scene, renderer) {
       material.envMapIntensity = intensity * period.probes;
     renderer.toneMappingExposure = baseExposure = period.exposure;
     setQuality(low, true);
-    scene.traverse(prepareMesh);
+    if(changed)scene.traverse(prepareMesh);
+    refreshStudio();
     return true;
   }
 
@@ -497,7 +546,7 @@ export function buildLighting(THREE, scene, renderer) {
         local.envMapIntensity = glazing ? (mat.name.includes('windshield') ? 1.12 : 1.70) : .82;
         localProbes.push({material:local,intensity:local.envMapIntensity});
         local.envMapIntensity *= period.probes;
-        if (glazing) {reflectedGlass(local,clearGlass);train.glass.push(local);}
+        if (glazing) {reflectedGlass(local,clearGlass,transmission,reflection);train.glass.push(local);}
         remap.set(mat, local);
       }
       return remap.get(mat);
@@ -510,14 +559,15 @@ export function buildLighting(THREE, scene, renderer) {
   }
 
   function setClearTrainGlass(clear){
+    const changed=clearGlass.value!==Number(clear);
     clearGlass.value=clear?1:0;
     for(const train of trainRoots)for(const {material,opacity} of train.passive)
-      material.opacity=clear?.025:opacity;
-    if(!clear)for(const train of trainRoots)train.captureAt=-Infinity;
+      material.opacity=T.MathUtils.clamp((clear?.025:opacity)-(settings?.glass??0),.002,.98);
+    if(!clear&&changed)for(const train of trainRoots)train.captureAt=-Infinity;
   }
 
   function updateTrainReflections(camera, now, tunnelMix=0){
-    if(!canCapture || clearGlass.value) return;
+    if(!canCapture || clearGlass.value || reflection.value===0) return;
     // Refresh immediately on entry to or exit from the tunnel.
     const size=low?32:64,zone=tunnelMix>.38;
     function captureState(train){
@@ -562,7 +612,12 @@ export function buildLighting(THREE, scene, renderer) {
   }
 
   const gaze = new T.Vector3();
-  function update(camera, moving = true) {
+  function update(camera, moving = true, dt=0) {
+    const u=sky.material.uniforms;
+    if(settings?.wind && moving)clock=(clock+dt*settings.wind*.0192)%256;
+    if(!settings?.wind)clock=0;
+    u.cloudOffset.value.set(period.offset[0]+clock,period.offset[1]);
+
     camera.getWorldDirection(gaze);
     moveShadow(camera.position.z + gaze.z * 21);
     // Refresh only while a train intersects (or just left) the shadow box.
@@ -585,8 +640,8 @@ export function buildLighting(THREE, scene, renderer) {
     // into the sun or above the eaves reduces exposure by less than 1/4 stop.
     const backlight = Math.pow(Math.max(0, gaze.dot(direction)), 6);
     const upward = T.MathUtils.smoothstep(gaze.y, -.05, .72);
-    renderer.toneMappingExposure = baseExposure = period.exposure -
-      (night.value ? .2 : 1) * (.085 * backlight + .065 * upward);
+    renderer.toneMappingExposure = baseExposure = Math.max(.04,period.exposure*(settings?.exposure??1) -
+      (settings?.meter??1) * (night.value ? .2 : 1) * (.085 * backlight + .065 * upward));
   }
 
   function dispose() {
@@ -602,5 +657,5 @@ export function buildLighting(THREE, scene, renderer) {
   }
 
   return { update, setTimeOfDay, get baseExposure(){return baseExposure;},
-    setQuality, bakePlatform, bindTrain, setClearTrainGlass, updateTrainReflections, dispose };
+    setStudio, setQuality, bakePlatform, bindTrain, setClearTrainGlass, updateTrainReflections, dispose };
 }

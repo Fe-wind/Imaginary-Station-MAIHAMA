@@ -1,3 +1,5 @@
+import {createTuning, mountTuning, DEFAULT_TUNING} from './tuning.js';
+import {buildSurfaceControls, buildVisualEffects} from './visual-effects.js';
 import {STATION_NAMES as N} from './station-names.js';
 import * as THREE from '../vendor/three.module.js';
 import {buildStation} from './station.js';
@@ -51,6 +53,43 @@ try{
  throw e;
 }
 
+station.root.userData.stationSurface=true;
+const tuneSurface=buildSurfaceControls(THREE,scene);
+const weather=buildVisualEffects(THREE,scene);
+let studio=DEFAULT_TUNING, applyResolution=true;
+let riverOffset=0, estuaryOffset=0, previousWaveRate=1;
+const periods=['morning','noon','sunset','night'];
+let effectiveDay='sunset';
+function day(){return periods[studio.period-1]??daylight;}
+function refreshDayButtons(){
+ for(const b of document.querySelectorAll('[data-day]'))b.setAttribute('aria-pressed',String(b.dataset.day===effectiveDay));
+}
+function drawSize(){
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,low?.72:1.65)*studio.resolution);
+ renderer.setSize(innerWidth,innerHeight,false);
+}
+function applyStudio(v){
+ const resized=studio.resolution!==v.resolution;
+ if(previousWaveRate!==v.waterSpeed){
+  const z=shot?.p[2]??pos.z;
+  riverOffset+=(-(z-route.root.position.z)/SCALE-680)/31.25*(previousWaveRate-v.waterSpeed);
+  estuaryOffset+=((ride?.distance??kasaiTrain?.distance??-z)-3453)/22.5*(previousWaveRate-v.waterSpeed);
+  previousWaveRate=v.waterSpeed;
+ }
+ studio=v;
+ effectiveDay=day();
+ light.setStudio(v,effectiveDay);
+ refreshDayButtons();
+ refreshPerspective();
+ tunnel.setLampScale(v.tunnelLamps);
+ tuneSurface.apply(v);
+ cam.near=v.near;cam.far=v.drawDistance;cam.updateProjectionMatrix();
+ renderer.toneMapping=[THREE.ACESFilmicToneMapping,THREE.NeutralToneMapping,THREE.ReinhardToneMapping,THREE.AgXToneMapping][v.tone];
+ renderer.shadowMap.enabled=!v.shadows;
+ if(resized)applyResolution=true;
+ applyGlass();
+ dirty=true;
+}
 const keys=new Set();
 const stationAudio=createStationAudio();
 const pos=new THREE.Vector3(-3.25,EYE,-14);
@@ -152,21 +191,24 @@ const points={
  approach:{p:[-3.65,1.65,-25],look:[-6.4,1.32,-17],label:'2番線 · 停車位置付近',t:12,track:1},
  door:{p:[4.15,1.65,9.65],look:[5.95,1.42,7.67],label:'1番線 · 停車ドア脇',t:66,track:0}
 };
-function quality(){renderer.setPixelRatio(Math.min(devicePixelRatio||1,low?.72:1.65));renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/Math.max(1,innerHeight);cam.fov=shot?.fov??(cam.aspect<.72?74:65);cam.updateProjectionMatrix();renderer.shadowMap.enabled=true;light?.setQuality?.(low);$('quality').setAttribute('aria-pressed',String(low));dirty=true;}
+function quality(){drawSize();applyResolution=false;cam.aspect=innerWidth/Math.max(1,innerHeight);cam.fov=viewFov();cam.updateProjectionMatrix();renderer.shadowMap.enabled=!studio.shadows;light?.setQuality?.(low);$('quality').setAttribute('aria-pressed',String(low));dirty=true;}
 addEventListener('resize',quality);quality();
 function later(){if(document.pointerLockElement===canvas)document.exitPointerLock?.();}
-function setPerspective(v){third=!!v;$('perspective').setAttribute('aria-pressed',String(third));$('perspective').textContent=third?'FPS（一人称）':'TPS（三人称）';dirty=true;}
-$('perspective').onclick=()=>setPerspective(!third);
+function viewThird(){return studio.viewMode?studio.viewMode===2:third;}
+function refreshPerspective(){const value=viewThird();$('perspective').setAttribute('aria-pressed',String(value));$('perspective').textContent=value?'FPS（一人称）':'TPS（三人称）';}
+function setPerspective(v){if(studio.viewMode){tuning.change('viewMode',v?2:1);return;}third=!!v;refreshPerspective();dirty=true;}
+$('perspective').onclick=()=>setPerspective(!viewThird());
 const speeds=document.querySelectorAll('[data-ride-speed]');
 for(const button of speeds)button.onclick=()=>{
  rideSpeed=Number(button.dataset.rideSpeed);
  for(const b of speeds)b.setAttribute('aria-pressed',String(b===button));
  rideUI();
 };
-for(const b of document.querySelectorAll('[data-day]'))b.onclick=()=>{daylight=b.dataset.day;light.setTimeOfDay(daylight);for(const q of document.querySelectorAll('[data-day]'))q.setAttribute('aria-pressed',String(q===b));dirty=true;};
-function showPanel(v){$('panel').hidden=!v||clean;$('open').setAttribute('aria-expanded',String(v&&!clean));if(v)later();}
+for(const b of document.querySelectorAll('[data-day]'))b.onclick=()=>{if(studio.period){tuning.change('period',periods.indexOf(b.dataset.day)+1);return;}daylight=b.dataset.day;light.setTimeOfDay(effectiveDay=day());refreshDayButtons();dirty=true;};
+function showPanel(v){$('panel').hidden=!v||clean;$('open').setAttribute('aria-expanded',String(v&&!clean));if(v){keys.clear();later();}}
 function updateHUD(){document.body.classList.toggle("riding",!!ride);document.body.classList.toggle('clean',clean);$('intro').hidden=active||clean;$('nav').hidden=!active||clean||!!ride;$('pad').hidden=!active||clean;$('viewmenu').hidden=!active||!shot||clean;$('walk').hidden=!shot;$('loc').textContent=shot?.label??'';if(clean)showPanel(false);}
-function updateFov(){const v=shot?.fov??(cam.aspect<.72?74:65);if(v!==cam.fov){cam.fov=v;cam.updateProjectionMatrix();}}
+function viewFov(){return clamp((shot?.fov??(cam.aspect<.72?74:65))+studio.fov,32,110);}
+function updateFov(){const v=viewFov();if(v!==cam.fov){cam.fov=v;cam.updateProjectionMatrix();}}
 function leaveShot(){shot=null;dirty=true;updateHUD();}
 function startFromShot(){
  if(!shot)return;
@@ -330,13 +372,15 @@ let clearTrainGlass=true;
 // overrides the high-transmission default; the switch always works in memory.
 try{clearTrainGlass=localStorage.getItem(glassKey)!=='false';}catch{}
 function applyGlass(){
- light.setClearTrainGlass(clearTrainGlass);
- $('clearTrainGlass').setAttribute('aria-pressed',String(clearTrainGlass));
- $('clearTrainGlass').textContent=clearTrainGlass?'窓：反射なし（高透過）':'窓：リアルタイム反射';
+ light.setClearTrainGlass(studio.clearGlass?studio.clearGlass===1:clearTrainGlass);
+ const effective=studio.clearGlass?studio.clearGlass===1:clearTrainGlass;
+ $('clearTrainGlass').setAttribute('aria-pressed',String(effective));
+ $('clearTrainGlass').textContent=effective?'窓：反射なし（高透過）':'窓：リアルタイム反射';
  dirty=true;
 }
 applyGlass();
 $('clearTrainGlass').onclick=()=>{
+ if(studio.clearGlass){tuning.change('clearGlass',studio.clearGlass===1?2:1);return;}
  clearTrainGlass=!clearTrainGlass;
  applyGlass();
  try{localStorage.setItem(glassKey,String(clearTrainGlass));}catch{}
@@ -358,7 +402,7 @@ function toggleSprint(){
 }
 // Vertical travel is local to the supporting floor. Keep every horizontal
 // collision active, including closed doors, platform edges and stair rails.
-const gravity=9.81;
+
 function jumpLimit(){
  if(ride)return .18;
  // Reduce headroom smoothly near a train door, including a running approach.
@@ -367,13 +411,13 @@ function jumpLimit(){
 function jumpPlayer(){
  if(lift>0||jumpVelocity>0)return;
  if(shot)startFromShot();
- jumpVelocity=Math.sqrt(2*gravity*jumpLimit());
+ jumpVelocity=Math.sqrt(2*studio.gravity*jumpLimit()*studio.jump);
 }
 function land(){lift=jumpVelocity=0;pos.y=EYE+footY;}
 function updateJump(dt){
  if(!lift&&!jumpVelocity)return;
- lift+=(jumpVelocity-gravity*dt*.5)*dt;
- jumpVelocity-=gravity*dt;
+ lift+=(jumpVelocity-studio.gravity*dt*.5)*dt;
+ jumpVelocity-=studio.gravity*dt;
  const limit=jumpLimit();
  if(lift>limit){lift=limit;jumpVelocity=Math.min(0,jumpVelocity);}
  if(lift<=0&&jumpVelocity<=0)land();
@@ -382,7 +426,7 @@ function updateJump(dt){
 function move(dt){
  const a=Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown'));
  const b=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'));
- const distance=(sprint?4.4:2.15)*dt/Math.max(1,Math.hypot(a,b));
+ const distance=(sprint?studio.run:studio.walk)*dt/Math.max(1,Math.hypot(a,b));
  const dx=(-Math.sin(yaw)*a+Math.cos(yaw)*b)*distance,dz=(-Math.cos(yaw)*a-Math.sin(yaw)*b)*distance;
  const beforeX=pos.x,beforeZ=pos.z;
  const steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.045));
@@ -419,18 +463,19 @@ function move(dt){
  if(!ride&&!support&&pos.x<DECK_EDGE+.23&&openDoor(pos.z)===null)pos.x=Math.min(DECK_EDGE+.23,pos.x+dt*3.4);
  if(ride&&!ride.canCross&&pos.x>TRAIN_X+1.118)pos.x=Math.max(TRAIN_X+1.118,pos.x-dt*3.4);
  const floorTarget=support||FLOOR*clamp((DECK_EDGE-pos.x)/(DECK_EDGE-BODY_EDGE),0,1);
- footY+=(floorTarget-footY)*Math.min(1,dt*25);
+ footY+=(floorTarget-footY)*Math.min(1,dt*studio.floorEase);
  updateJump(dt);pos.y=EYE+footY+lift;
  const moved=Math.hypot(pos.x-beforeX,pos.z-beforeZ)>.00001;
  motion=THREE.MathUtils.lerp(motion,bob&&moved&&!lift?1:0,Math.min(1,dt*11));
- walkPhase+=dt*(sprint?16:10);
+ walkPhase+=dt*(sprint?16:10)*studio.stride;
  return moved;
 }
 const handled=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
 addEventListener('keydown',e=>{
  if(e.key==='Escape'){if(clean)quietView(false);showPanel(false);keys.clear();return;}
+ if(e.target?.matches?.('input, textarea, select, [contenteditable=true]'))return;
  if(e.code==='KeyP'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();showPanel($('panel').hidden);keys.clear();return;}
- if(!active)return;
+ if(!active||!$('panel').hidden)return;
  if($('panel').hidden&&(e.code==='Space'||e.code==='ShiftLeft'||e.code==='ShiftRight')){
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   e.preventDefault();
@@ -438,7 +483,7 @@ addEventListener('keydown',e=>{
   return;
  }
  if(!audio&&!ride&&!support&&handled.has(e.code)&&pos.x<-3.75)audio=createRideAudio();
- if(e.code==='KeyV'&&!e.repeat){setPerspective(!third);e.preventDefault();return;}
+ if(e.code==='KeyV'&&!e.repeat){setPerspective(!viewThird());e.preventDefault();return;}
  
  if(e.code==='KeyR'&&!ride&&!kasai){land();pos.set(-3.25,EYE,-14);footY=0;yaw=-.075;pitch=-.05;leaveShot();return;}
  if(handled.has(e.code)){if(shot)startFromShot();keys.add(e.code);e.preventDefault();}
@@ -446,7 +491,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>keys.delete(e.code));
 addEventListener('blur',()=>keys.clear());
 document.addEventListener('visibilitychange',()=>{keys.clear();last=performance.now();if(document.hidden)stationAudio.update({cues:[],paused:true});});
-function look(dx,dy){if(shot)return;yaw-=dx*.0027;pitch=clamp(pitch-dy*.0027,-1.25,1.25);dirty=true;}
+function look(dx,dy){if(shot)return;yaw-=dx*.0027*studio.sensitivity;const limit=studio.pitch===71.62?1.25:studio.pitch*Math.PI/180;pitch=clamp(pitch-dy*.0027*studio.sensitivity,-limit,limit);dirty=true;}
 let swipe=null;
 document.addEventListener('pointerlockchange',()=>{swipe=null;});
 canvas.addEventListener('pointerdown',e=>{
@@ -482,6 +527,7 @@ function applyStatus(data){
  for(let i=0;i<2;i++){const v=String(data[i]??'');if(v!==status[i])$('track'+(i+1)).textContent=v;status[i]=v;}
 }
 function render(dt,advance,elapsed=dt){
+ if(applyResolution){applyResolution=false;drawSize();}
  // Move the supporting floor first. The player's world position inherits
  // only its displacement; input and view remain the same across the doorway.
  if(active&&!paused&&advance)time+=elapsed;
@@ -502,7 +548,7 @@ function render(dt,advance,elapsed=dt){
  const sway=!reduced&&ride&&rideElapsed>DEPART&&!ride.station&&bob?Math.sin(time*8)*.006:0;
  updateFov();
  if(shot){cam.position.set(...shot.p);cam.lookAt(...shot.look);}
- else{cam.position.copy(pos);cam.position.y+=Math.sin(walkPhase)*motion*.020+sway;cam.rotation.set(pitch,yaw,Math.sin(walkPhase*.5)*motion*.004);}
+ else{cam.position.copy(pos);cam.position.y+=studio.eye+(Math.sin(walkPhase)*motion*.020+sway)*studio.bob;cam.rotation.set(pitch,yaw,Math.sin(walkPhase*.5)*motion*.004*studio.bob);}
  if(active){
   const cues=trains.roots.map((root,i)=>{
    const d=i===1?(ride??(kasai?{}:root.userData)):root.userData;
@@ -515,10 +561,10 @@ function render(dt,advance,elapsed=dt){
  }
  const passenger=!!ride; const viewYaw=yaw;
  const baseX=cam.position.x,baseZ=cam.position.z;
- avatar.update({x:baseX,y:footY,lift,z:baseZ,localX:baseX,localZ:baseZ-(ride?ride.z-60:0),yaw:viewYaw,moving:moved,sprinting:sprint,dt,visible:active&&third&&!shot});
- if(third&&!shot&&active){
+ avatar.update({x:baseX,y:footY,lift,z:baseZ,localX:baseX,localZ:baseZ-(ride?ride.z-60:0),yaw:viewYaw,moving:moved,sprinting:sprint,dt,visible:active&&viewThird()&&!shot});
+ if(viewThird()&&!shot&&active){
   const confined=passenger||(!support&&baseX<-4.94);
-  const limit=confined?.91:2.45;
+  const limit=(confined?.91:2.45)*studio.tpsDistance;
   const min=.42;
   const step=.10;
   let back=0;
@@ -545,34 +591,44 @@ function render(dt,advance,elapsed=dt){
   if(passenger)x=clamp(x,-8.24,-5.88);
   if(back>=min){
    const follow=lift*(confined?.20:.55);
-   cam.position.set(x,backFloor+(confined?1.78:2.12)+follow,z);
+   cam.position.set(x,backFloor+(confined?1.78:2.12)+studio.tpsHeight+follow,z);
    cam.lookAt(baseX-Math.sin(viewYaw)*2.65,footY+follow+(confined?1.44:1.32)+Math.sin(pitch)*1.85,baseZ-Math.cos(viewYaw)*2.65);
   }
  }
- route?.update?.({z:(baseZ-route.root.position.z)/SCALE,mode:ride?.phase??'platform'});
+ route?.update?.({z:(baseZ-route.root.position.z)/SCALE,mode:ride?.phase??'platform',waves:{rate:studio.waterSpeed,offset:riverOffset}});
  if(ride||kasai){
   for(const obj of route.root.children){
    if(obj.name.includes('観覧車')||obj.name==='葛西側の高架')obj.visible=false;
   }
   if(baseZ< -1560)route.root.visible=false;
  }
- expressScenery.update(ride??(kasai?kasaiTrain:null),baseZ);
+ expressScenery.update(ride??(kasai?kasaiTrain:null),baseZ,{daylight:effectiveDay, rate:studio.waterSpeed,offset:estuaryOffset,emissive:studio.emissive, lamps:studio.lamps});
  park.root.visible=expressScenery.root.visible&&Math.abs(baseZ-KASAI_Z)<1050;
- if(park.root.visible)park.update({x:baseX,z:baseZ,daylight,elapsed:time});
- seabirds.update({ride,elapsed:rideElapsed,seed:ride?.birdSeed??0,camZ:cam.position.z,daylight});
+ if(park.root.visible)park.update({x:baseX,z:baseZ,daylight:effectiveDay,elapsed:time});
+ seabirds.update({ride,elapsed:rideElapsed,seed:ride?.birdSeed??0,camZ:cam.position.z,daylight:effectiveDay});
 
 
 
  rideUI();
  $('dot').style.left=clamp(((shot?.p[2]??pos.z)+146)/292*100,0,100)+'%';
- light?.update?.(cam,!paused&&active);
+ light?.update?.(cam,!paused&&active,dt);
  const tunnelMix=tunnel.update(ride,cam.position.z)||0;
  renderer.toneMappingExposure*=1-.26*tunnelMix;
+ const sheltered=!!ride||tunnelMix>.18||(!kasai&&Math.abs(cam.position.x)<4.8&&Math.abs(cam.position.z)<140&&cam.position.y<4);
+ weather.update(cam,dt,studio,sheltered);
+ if(studio.rain&&!sheltered||studio.wind&&active&&!paused)dirty=true;
  if((dirty||moved||motion>.008||active&&(!paused||ride&&ride.phase!=='arrived'))){light?.updateTrainReflections?.(cam,performance.now(),tunnelMix);renderer.render(scene,cam);dirty=false;frames++;}
 }
 function loop(now){const elapsed=Math.max(0,(now-last)*.001);const dt=Math.min(elapsed,.055);last=now;if(now-stamp>800){fps=frames*1000/(now-stamp);frames=0;stamp=now;}if(!document.hidden)render(dt,true,elapsed);requestAnimationFrame(loop);}
+let tuningStorage;
+try{tuningStorage=localStorage;}catch{}
+const tuning=createTuning(tuningStorage,applyStudio,tuneSurface.atlas,v=>({...v,
+ period:v.period||periods.indexOf(daylight)+1,clearGlass:v.clearGlass||(clearTrainGlass?1:2),viewMode:v.viewMode||(third?2:1)
+}));
+if($('studioControls')?.appendChild)mountTuning($('studioControls'),tuning,tuneSurface.atlas);
+tuning.emit();
 window.maihama={
- ready:true, viewState:()=>({third,daylight,passenger:ride?[pos.x,pos.z-ride.z+60]:null,camera:[cam.position.x,cam.position.y,cam.position.z]}), rideState:()=>({phase:ride?.phase??(kasai?kamiZone():'platform'),service:ride?.service??(kasai?'local':trains.roots[1].userData.service),station:ride?.station??(kasai?'kasai':null),z:ride?.z??(kasai?KASAI_Z:60),dark:ride?.dark??0,door:ride?.door??(kasai?1:trains.roots[1].userData.open),canCross:ride?.canCross??(kasai?!support:trains.roots[1].userData.canCross)}),
+ ready:true, studioState:tuning.state, studioView:()=>({fov:cam.fov,near:cam.near,far:cam.far, exposure:renderer.toneMappingExposure, fog:scene.fog.density, shadows:renderer.shadowMap.enabled, rain:scene.getObjectByName('天候 / 雨').visible,materials:tuneSurface.atlas.length}), viewState:()=>({third:viewThird(),daylight:effectiveDay,passenger:ride?[pos.x,pos.z-ride.z+60]:null,camera:[cam.position.x,cam.position.y,cam.position.z]}), rideState:()=>({phase:ride?.phase??(kasai?kamiZone():'platform'),service:ride?.service??(kasai?'local':trains.roots[1].userData.service),station:ride?.station??(kasai?'kasai':null),z:ride?.z??(kasai?KASAI_Z:60),dark:ride?.dark??0,door:ride?.door??(kasai?1:trains.roots[1].userData.open),canCross:ride?.canCross??(kasai?!support:trains.roots[1].userData.canCross)}),
  previewRideElapsed(t){if(!ride)return false;rideElapsed=clamp(+t||0,0,ride.service==='express'?EXPRESS_END:RIDE_END);dirty=true;render(0,false);return true;},
  position:()=>({x:pos.x,y:pos.y,z:pos.z,yaw,pitch,shot:shot?.label}),
  jump, walk:leaveShot, setTime(t){if(ride||kasai)return;track2Offset=0;time=Math.max(0,+t||0);dirty=true;render(0,false);},getTime:()=>time,

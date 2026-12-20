@@ -548,6 +548,7 @@ export function buildExpressScenery(T,scene){
     }
   }
   const island=finish('JE 06  上舞浜・島式ホーム',1908,2172);
+  island.userData.stationSurface=true;
 
   function tree(x,z,h){
     box(x,-11.64+h*.27,z,.063*h,h*.54,.064*h,0x615441);
@@ -753,7 +754,7 @@ export function buildExpressScenery(T,scene){
     for(const t of both)box(x,.15,-d+t*1.21,.091,1.42,.095,steel,metal);
   }
   finish('橋名標',A,B);
-  function update(ride,camZ=ride?.z??0){
+  function update(ride,camZ=ride?.z??0,tuning){
     const stop=ride?.station==='kasai',service=stop?'local':ride?.service;
     const distance=-camZ;
     root.visible=(service==='local'||service==='express')&&!(ride.originZ>0)&&(stop||(distance>704&&distance<4292));
@@ -764,12 +765,12 @@ export function buildExpressScenery(T,scene){
     }
     const t=((ride.distance??distance)-3453)/22.5;
     water.visible=distance>A-396&&distance<B+396;
-    water.material.uniforms.elapsed.value=t;
-    const night=(sun?.intensity??5)<1;
+    water.material.uniforms.elapsed.value=t*(tuning?.rate??1)+(tuning?.offset??0);
+    const night=tuning?tuning.daylight==='night':(sun?.intensity??5)<1;
     water.material.uniforms.night.value=night?1:0;
     if(sun)direction.subVectors(sun.position,sun.target.position).normalize();
-    station.emissiveIntensity=night?3.5:1;
-    lights.color.setScalar(night?2.4:.35);
+    station.emissiveIntensity=(night?3.5:1)*(tuning?.emissive??1)*(tuning?.lamps??1);
+    lights.color.setScalar((night?2.4:.35)*(tuning?.lamps??1));
     boat.position.set(-82+2.93*t,river+.06*Math.sin(t*1.87),-3393-.28*t);
     for(let i=0;i<2;i++){
       // Wrap only the distant ends of the two traffic convoys.
