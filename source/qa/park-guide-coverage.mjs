@@ -22,4 +22,4 @@ for(let d=30;d<756;d+=7)for(let u=-325;u<339;u+=7){
   }
 }
 console.log('park guide coverage', {tested,missing,blocked});
-assert.ok(tested>6800 && missing<=20 && blocked===0);
+assert.ok(tested>6800 && missing===0 && blocked===0);

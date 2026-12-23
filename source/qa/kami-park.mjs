@@ -74,6 +74,8 @@ for(const p of [[90,0],[46,13],[46,-13],[325,-5],[325,-36],[680,0],[680,140],[55
  [491,-100],[117,202],[204,-104],[188,-291],[387,-303],[490,-151],
  [152,283],[239,276],[305,242],[388,194],[461,121],[491,308],[491,-305]])followStation(...p);
 console.log('PASS station return directions from 21 locations, including both gallery ends, beach and bird sanctuary');
+for(const p of [[30,-87],[30,-17],[30,291],[30,333],[37,-262],[51,-66],[58,-73],[65,-87],[65,-80],[65,-73],[65,333],[296,-325],[317,-31]])followStation(...p);
+console.log('PASS station return directions from 13 previously unserved locations');
 
 route('observation window spur',[[213,-209],[228,-205],[244,-205],[247,-215]]);
 assert.equal(location(-247,z0+215),'鳥類園・池の観察窓');

@@ -816,6 +816,10 @@ export function buildPark(T,scene){
     [201,-224],[232,-190],[294,-208],
     [208,-150],[241,-179],[307,-178],[350,-143],[347,-52],
     [491,-151],[491,-305],[491,210],[491,308],
+    // Short escape lanes near the park-side boundary, cafe and gallery.
+    [30,-84],[30,-14],[33,291],[33,333],[37,-259],
+    [51,-69],[58,-70],[62,-87],[62,-86],[68,-70],
+    [65,330],[299,-325],[314,-34],
   ];
   function walkSegment(a,b){
     const dx=b[0]-a[0],du=b[1]-a[1],n=Math.max(1,Math.ceil(Math.hypot(dx,du)/.075));
@@ -847,7 +851,8 @@ export function buildPark(T,scene){
       if(d>43)return {x:-42,z:Z-u};
       return {x,z:Z};
     }
-    if(parkGuide.last&&metres(p,parkGuide.last)<.8)return parkGuide.target;
+    if(parkGuide.last&&metres(p,parkGuide.last)<.8&&
+      (!parkGuide.target||metres(p,[-parkGuide.target.x,Z-parkGuide.target.z])>.25))return parkGuide.target;
     if(!guideOptions){
       const edges=[
         [0,1,2,3,4,7,8,9,10,11,12,13,14],[1,5,6,4],
@@ -856,31 +861,43 @@ export function buildPark(T,scene){
         [19,36,37,38,39,40,41,42,13],[17,43,44,45,46,13],
         [27,47,48,49,30],[9,50,51,52,53,54,11],
         [12,55,56],[13,57,58],
+        [25,59],[0,60],[18,61],[36,62],[26,63],
+        [7,64],[4,65],[26,66,67],[2,68],[18,69],
+        [28,70],[9,71],
       ];
       const adj=guideNodes.map(()=>[]);
       for(const line of edges) for(let j=1;j<line.length;j++){
         const a=line[j-1],b=line[j];
         if(walkSegment(guideNodes[a],guideNodes[b])){adj[a].push(b);adj[b].push(a);}
       }
-      const cost=guideNodes.map(()=>Infinity),todo=new Set(guideNodes.keys());
+      const cost=guideNodes.map(()=>Infinity),parent=guideNodes.map(()=>-1),todo=new Set(guideNodes.keys());
       cost[0]=0;
       while(todo.size){
         let a=-1;
         for(const j of todo)if(a<0||cost[a]>cost[j])a=j;
         if(!Number.isFinite(cost[a]))break;
         todo.delete(a);
-        for(const j of adj[a])cost[j]=Math.min(cost[j],cost[a]+metres(guideNodes[a],guideNodes[j]));
+        for(const j of adj[a]){
+          const c=cost[a]+metres(guideNodes[a],guideNodes[j]);
+          if(c<cost[j]){cost[j]=c;parent[j]=a;}
+        }
       }
-      guideOptions=guideNodes.map((node,i)=>({node,i,cost:cost[i]})).filter(o=>Number.isFinite(o.cost));
+      guideOptions=guideNodes.map((node,i)=>({node,i,cost:cost[i],parent:parent[i]})).filter(o=>Number.isFinite(o.cost));
     }
     let chosen=null;
     if(p[0]<34&&Math.abs(p[1])<4.5)chosen=[26.5,0];
     else{
       // Candidate scoring accounts for the remaining route; a visible but
       // farther node need not be an unnecessary detour.
+      // Finish the selected leg before opening a new route search. A nearby
+      // node changing sides at a narrow gap otherwise makes the arrow oscillate.
+      const reached=guideOptions.find(o=>o.parent>=0&&metres(p,o.node)<=.25);
+      if(reached&&walkSegment(p,guideNodes[reached.parent]))chosen=guideNodes[reached.parent];
+      const previous=parkGuide.target&&[-parkGuide.target.x,Z-parkGuide.target.z];
+      if(!chosen&&previous&&parkGuide.last&&metres(p,parkGuide.last)<2&&metres(p,previous)>.25&&walkSegment(p,previous))chosen=previous;
       const candidates=guideOptions.map(o=>({...o,len:metres(p,o.node)}))
-        .filter(o=>o.len>1.15&&o.len<235).sort((a,b)=>a.cost+a.len-b.cost-b.len);
-      for(const o of candidates){
+        .filter(o=>o.len>.25&&o.len<235).sort((a,b)=>a.cost+a.len-b.cost-b.len);
+      for(const o of chosen?[]:candidates){
         if(walkSegment(p,o.node)){chosen=o.node;break;}
       }
     }
