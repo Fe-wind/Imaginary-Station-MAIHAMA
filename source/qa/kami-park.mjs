@@ -132,3 +132,20 @@ for(const [view,eye,look] of [
     assert.ok(hits>=20 && max>=(mode==='morning'?(view==='FPS'?12:10):7),view+' '+mode+' sightline');
   }
 }
+
+// The wetlands have their own animated, seamless normal field; no fixed
+// daytime bird props are rendered during the night.
+const pondMeshes=[];root.traverse(o=>{if(o.isInstancedMesh&&o.material.name==='鳥類園・静かな池')pondMeshes.push(o);});
+assert.equal(pondMeshes.length,1);assert.equal(pondMeshes[0].count,3);
+const pondMaterial=pondMeshes[0].material, ripple=pondMaterial.normalMap;
+assert.ok(ripple?.isDataTexture);assert.equal(ripple.wrapS,T.RepeatWrapping);assert.equal(ripple.wrapT,T.RepeatWrapping);
+assert.ok(ripple.generateMipmaps);assert.ok(ripple.image.data.every(Number.isFinite));
+update({x:-247,z:z0+214,daylight:'morning',elapsed:10});const rippleBefore=ripple.offset.clone();
+update({x:-247,z:z0+214,daylight:'morning',elapsed:40});assert.ok(rippleBefore.distanceTo(ripple.offset)>.1);
+const quietOffset=ripple.offset.clone();
+update({x:-247,z:z0+214,daylight:'morning',elapsed:55,waterSpeed:0});
+assert.equal(quietOffset.distanceTo(ripple.offset),0);
+update({x:-247,z:z0+214,daylight:'morning',elapsed:55,waterSpeed:3});
+assert.equal(quietOffset.distanceTo(ripple.offset),0);update({x:-750,z:z0-320,daylight:'night',elapsed:80});
+assert.equal(quietOffset.distanceTo(ripple.offset),0);assert.equal(visible('night').length,0);
+console.log('PASS separate wetland water, animated normal field, three ponds, night bird visibility');

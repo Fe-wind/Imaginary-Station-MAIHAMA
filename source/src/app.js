@@ -605,7 +605,7 @@ function render(dt,advance,elapsed=dt){
  }
  expressScenery.update(ride??(kasai?kasaiTrain:null),baseZ,{daylight:effectiveDay, rate:studio.waterSpeed,offset:estuaryOffset,emissive:studio.emissive, lamps:studio.lamps});
  park.root.visible=expressScenery.root.visible&&Math.abs(baseZ-KASAI_Z)<1050;
- if(park.root.visible)park.update({x:baseX,z:baseZ,daylight:effectiveDay,elapsed:time});
+ if(park.root.visible)park.update({x:baseX,z:baseZ,daylight:effectiveDay,elapsed:time,waterSpeed:studio.waterSpeed});
  seabirds.update({ride,elapsed:rideElapsed,seed:ride?.birdSeed??0,camZ:cam.position.z,daylight:effectiveDay});
 
 

@@ -68,12 +68,13 @@ export function buildSurfaceControls(T,scene){
    if(a.metal!==undefined)m.metalness=x?.metalness??T.MathUtils.clamp(a.metal+v.metal+v['metal'+a.group],0,1);
    if(a.color)m.color.copy(a.color).multiply(tint).multiply(local.set(v['tint'+a.group]));
    if(m.name==='train:lamp')m.color.multiplyScalar(v.lamps*v.emissive);
-   if(m.name==='水盤・池')m.color.multiply(local.set(v.waterTint));
+   const parkWater=['水盤・池','鳥類園・静かな池','東京湾・さざ波'].includes(m.name);
+   if(parkWater)m.color.multiply(local.set(v.waterTint));
    if(x?.color)m.color.set(x.color);
    if(a.opacity!==null)m.opacity=x?.opacity??a.opacity;
    if(a.glow){m.emissive.copy(a.glow);if(x?.emissive)m.emissive.set(x.emissive);}
    if(a.emissive!==undefined)m.emissiveIntensity=x?.emissiveIntensity??a.emissive*v.emissive;
-   if(a.normal)m.normalScale.copy(a.normal).multiplyScalar(x?.normalScale??1);
+   if(a.normal)m.normalScale.copy(a.normal).multiplyScalar(x?.normalScale??(parkWater?v.waterRough:1));
    if(a.ao!==null)m.aoMapIntensity=x?.aoMapIntensity??a.ao;
   }
  }};

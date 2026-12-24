@@ -87,6 +87,25 @@ export function buildPark(T,scene){
   glass.forceSinglePass=true;
   const lamp=new T.MeshBasicMaterial({name:'園灯・足元灯'});
   const water=new T.MeshStandardMaterial({name:'水盤・池',roughness:.2,metalness:.23});
+  // Separate calm pond water from the fountain and open-bay waves. A tiled,
+  // seamless normal field provides small surface slopes rather than moving
+  // the physical water plane. Generated locally; no external assets.
+  const pondWater=new T.MeshStandardMaterial({name:'鳥類園・静かな池',roughness:.32,metalness:.12});
+  const pondRippleBytes=new Uint8Array(128*128*4);
+  for(let y=0;y<128;y++)for(let x=0;x<128;x++){
+    const a=x*TAU/128,b=y*TAU/128;
+    const p=3*a+5*b+.57*Math.sin(2*a-b),q=7*a-2*b+.41*Math.cos(a+3*b);
+    const dx=.105*Math.cos(p)+.062*Math.cos(q),dy=.08*Math.cos(p)-.09*Math.cos(q);
+    const n=Math.hypot(dx,dy,1),j=4*(x+y*128);
+    pondRippleBytes[j]=Math.round(127.5*(1+dx/n));
+    pondRippleBytes[j+1]=Math.round(127.5*(1+dy/n));
+    pondRippleBytes[j+2]=Math.round(127.5*(1+1/n));pondRippleBytes[j+3]=255;
+  }
+  const pondRipples=new T.DataTexture(pondRippleBytes,128,128);
+  pondRipples.wrapS=pondRipples.wrapT=T.RepeatWrapping;pondRipples.magFilter=T.LinearFilter;
+  pondRipples.minFilter=T.LinearMipmapLinearFilter;pondRipples.generateMipmaps=true;
+  pondRipples.repeat.set(18,14);pondRipples.needsUpdate=true;
+  pondWater.normalMap=pondRipples;pondWater.normalScale.set(.72,.72);
   const grey=0xa8aaa6, dark=0x424d50, pine=0x285250, ivory=0xece7db;
   const batches=new Map(),parts=[],p=new T.Vector3(),s=new T.Vector3(),q=new T.Quaternion(),
         M=new T.Matrix4(),tint=new T.Color(),up=new T.Vector3(0,1,0);
@@ -573,7 +592,7 @@ export function buildPark(T,scene){
   // frame low waterbirds; the protected shallows remain out of bounds.
   function pond(d,u,a,b,lotus=false){
     ellipse(d,u,a+3,b+3,'#938e5d');
-    box(d,.001,u,a,.04,b,0x446f74,water,disc);obstacle(d,u,2*a,2*b,true);
+    box(d,.001,u,a,.04,b,0x446f74,pondWater,disc);obstacle(d,u,2*a,2*b,true);
     for(let i=0;i<110;i++){
       const t=i*TAU/110,r=.971+random()*.055,x=d+r*a*Math.cos(t),z=u+r*b*Math.sin(t);
       for(let k=0;k<3;k++){
@@ -588,12 +607,11 @@ export function buildPark(T,scene){
         if(i%4===0)box(d+.78*a*Math.cos(t),.125,u+.78*b*Math.sin(t),.146,.125,.156,0xfbdce0,stone,ico);
       }
     }
-    for(let i=0;i<12;i++){
-      const x=d+(random()-.5)*a,z=u+(random()-.5)*b;
-      box(x,.142,z,.31,.148,.14,0xd0c9b2,stone,ico);
-      box(x+.26,.285,z,.104,.105,.097,0x344e40,stone,ico);
-      box(x+.39,.272,z,.076,.035,.051,0xe1b054,stone,ico);
-    }
+    // The old static bird-shaped props were visible even at night and did
+    // not move. Only the animated, time-dependent flock should represent
+    // birds. Advance the original seed to keep the established terrain and
+    // collision layout completely unchanged.
+    for(let i=0;i<12;i++){random();random();}
   }
   pond(244,-254,37,28);pond(348,-257,44,29);pond(234,207,32,24,true);
   for(const x of [247,346]){
@@ -986,7 +1004,8 @@ export function buildPark(T,scene){
   const pattern=new T.DataTexture(ripples,128,128);
   pattern.wrapS=pattern.wrapT=T.RepeatWrapping;pattern.magFilter=T.LinearFilter;pattern.minFilter=T.LinearMipmapLinearFilter;
   pattern.generateMipmaps=pattern.needsUpdate=true;pattern.repeat.set(64,53);sea.normalMap=pattern;
-  function update({x,z,daylight,elapsed=0}){
+  let waterTime=0,lastWaterTime=null;
+  function update({x,z,daylight,elapsed=0,waterSpeed=1}){
     for(const part of parts)part.group.visible=sq(-x-part.d)+sq(Z-z-part.u)<sq(part.r);
     plume.visible=drops.visible=plaza.visible||aquarium.visible;
     if(plume.visible)fountain(elapsed);
@@ -996,7 +1015,12 @@ export function buildPark(T,scene){
     foam.color.setScalar(night?.125:.58+.11*Math.sin(elapsed*1.68));
     turfMat.emissiveIntensity=night?.57:daylight==='sunset'?.029:0;
     jetMaterial.color.set(night?0x77cef5:0xd8f3fe);
-    pattern.offset.set(.016*elapsed,.012*elapsed);
+    // Integrate elapsed time at the selected rate so a live rate change
+    // never snaps the visible water to a different wave phase.
+    if(lastWaterTime!==null)waterTime+=Math.max(0,elapsed-lastWaterTime)*waterSpeed;
+    lastWaterTime=elapsed;
+    pattern.offset.set((.016*waterTime)%1,(.012*waterTime)%1);
+    if(sq(-x-297)+sq(Z-z+48)<sq(509))pondRipples.offset.set((.006*waterTime)%1,(.0037*waterTime)%1);
   }
   return {root,solid,floor,location,parkGuide,update};
 }

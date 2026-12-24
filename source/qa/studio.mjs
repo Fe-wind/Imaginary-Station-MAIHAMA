@@ -41,3 +41,13 @@ const lines=scene.getObjectByName('天候 / 雨');assert.ok(lines.visible);asser
 assert.ok(lines.geometry.attributes.position.array.slice(0,960*3).every(Number.isFinite));
 rain.update(camera,.016,{rain:1,fall:10,wind:2},true);assert.equal(lines.visible,false);
 console.log('PASS studio: all categories, material overrides, zero-rain override, A/B non-destructive, local storage, JSON round trip, bounded rain');
+
+// Park water is included in the shared colour and wave controls, while an
+// individual material override takes precedence and survives comparison.
+const lakeScene=new T.Scene(), lake=new T.MeshStandardMaterial({name:'鳥類園・静かな池',normalMap:new T.DataTexture(new Uint8Array([128,128,255,255]),1,1)});
+lake.normalScale.set(.72,.72);lakeScene.add(new T.Mesh(new T.PlaneGeometry(),lake));
+const lakeControls=buildSurfaceControls(T,lakeScene), defaults=normalizeTuning({});
+lakeControls.apply({...defaults,waterTint:'#aabbcc',waterRough:0});assert.equal(lake.color.getHex(),0xaabbcc);assert.equal(lake.normalScale.x,0);
+lakeControls.apply({...defaults,waterRough:2});assert.equal(lake.normalScale.x,1.44);
+lakeControls.apply({...defaults,waterRough:0,materials:{[lakeControls.atlas[0].id]:{normalScale:.5}}});assert.equal(lake.normalScale.x,.36);
+console.log('PASS park water studio colour and wave strength; individual override preserved');
