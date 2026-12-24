@@ -1,0 +1,36 @@
+{
+  "browser": "158.0.8127.0",
+  "probe": {
+    "rgba": [
+      26,
+      179,
+      51,
+      255
+    ],
+    "renderer": "WebKit WebGL"
+  },
+  "before": {
+    "x": -3.25,
+    "y": 1.49,
+    "z": -14,
+    "yaw": -0.075,
+    "pitch": -0.05
+  },
+  "after": {
+    "x": -3.220728335205365,
+    "y": 1.49,
+    "z": -14.389556797739633,
+    "yaw": -0.075,
+    "pitch": -0.05
+  },
+  "night": true,
+  "errors": [],
+  "requests": [],
+  "stats": {
+    "fps": 0.3647571629187864,
+    "drawCalls": 86,
+    "triangles": 525424,
+    "geometries": 55,
+    "revision": "187"
+  }
+}
