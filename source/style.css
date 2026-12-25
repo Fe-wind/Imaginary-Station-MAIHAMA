@@ -63,3 +63,11 @@ body.riding #rideControls{bottom:4.3rem}
 .tune-compare-label{color:#ffd899;margin:.3rem 0 0;font-size:.77rem}
 #studioControls :is(input,select,button):focus-visible,.tune-studio summary:focus-visible,.tune-group summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media(pointer:coarse){.tune-compare-bar .tune-actions button,#studioControls select,#studioControls input[type=text]{min-height:44px}}
+
+/* Keep the doorway and the window sightline clear; audio stays in settings. */
+@media(pointer:fine) and (min-width:541px){
+ #rideControls,body.riding #rideControls{left:14px;bottom:max(12px,env(safe-area-inset-bottom));transform:none;justify-items:start;text-align:left;max-width:calc(100vw - 335px)}
+ body.riding #rideControls{max-width:calc(100vw - 28px)}
+ #rideStatus:not(:empty){white-space:normal}
+ body:has(#sprintStatus:not([hidden])) #rideControls{bottom:46px}
+}

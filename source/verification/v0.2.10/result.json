@@ -1,0 +1,380 @@
+{
+  "browser": "158.0.8127.0",
+  "checks": [
+    {
+      "name": "01-express-door",
+      "ride": {
+        "phase": "platform",
+        "service": "express",
+        "station": null,
+        "z": 60,
+        "dark": 0,
+        "door": 1,
+        "canCross": true
+      },
+      "position": {
+        "x": -4.75,
+        "y": 1.49,
+        "z": 12.4,
+        "yaw": 1.5707963267948966,
+        "pitch": -0.05
+      },
+      "view": {
+        "third": false,
+        "daylight": "sunset",
+        "passenger": null,
+        "camera": [
+          -4.75,
+          1.49,
+          12.4
+        ]
+      }
+    },
+    {
+      "name": "02-express-boarded",
+      "ride": {
+        "phase": "boarding",
+        "service": "express",
+        "station": null,
+        "z": 60,
+        "dark": 0,
+        "door": 1,
+        "canCross": true
+      },
+      "position": {
+        "x": -5.7534050000000025,
+        "y": 1.5264199291995486,
+        "z": 12.4,
+        "yaw": 1.5707963267948966,
+        "pitch": -0.05
+      },
+      "view": {
+        "third": false,
+        "daylight": "sunset",
+        "passenger": [
+          -5.7534050000000025,
+          12.399999999999999
+        ],
+        "camera": [
+          -5.7534050000000025,
+          1.5428202229507872,
+          12.4
+        ]
+      }
+    },
+    {
+      "name": "03-express-window",
+      "ride": {
+        "phase": "expressRun",
+        "service": "express",
+        "station": null,
+        "z": -1716.1296153846151,
+        "dark": 0,
+        "door": 0,
+        "canCross": false
+      },
+      "position": {
+        "x": -6.032,
+        "y": 1.53,
+        "z": -1763.729615384615,
+        "yaw": 1.5707963267948966,
+        "pitch": -0.05
+      },
+      "view": {
+        "third": false,
+        "daylight": "sunset",
+        "passenger": [
+          -6.032,
+          12.400000000000091
+        ],
+        "camera": [
+          -6.032,
+          1.5479486566620453,
+          -1763.729615384615
+        ]
+      }
+    },
+    {
+      "name": "03b-interior-movement",
+      "ride": {
+        "phase": "expressRun",
+        "service": "express",
+        "station": null,
+        "z": -1716.1296153846151,
+        "dark": 0,
+        "door": 0,
+        "canCross": false
+      },
+      "position": {
+        "x": -6.956284999999991,
+        "y": 1.53,
+        "z": -1764.202615384616,
+        "yaw": 1.5707963267948966,
+        "pitch": -0.05
+      },
+      "view": {
+        "third": false,
+        "daylight": "sunset",
+        "passenger": [
+          -6.956284999999991,
+          11.926999999999225
+        ],
+        "camera": [
+          -6.956284999999991,
+          1.5307994275877481,
+          -1764.202615384616
+        ]
+      }
+    },
+    {
+      "name": "04-dark",
+      "ride": {
+        "phase": "dark",
+        "service": "express",
+        "station": null,
+        "z": -4165.231057692307,
+        "dark": 0,
+        "door": 0,
+        "canCross": false
+      },
+      "position": {
+        "x": -6.956284999999991,
+        "y": 1.53,
+        "z": -4212.841807692307,
+        "yaw": 1.5707963267948966,
+        "pitch": -0.05
+      },
+      "view": {
+        "third": false,
+        "daylight": "sunset",
+        "passenger": [
+          -6.956284999999991,
+          12.389250000000175
+        ],
+        "camera": [
+          -6.956284999999991,
+          1.5368384279034795,
+          -4212.841807692307
+        ]
+      }
+    },
+    {
+      "name": "05-express-return",
+      "ride": {
+        "phase": "arrived",
+        "service": "express",
+        "station": "maihama",
+        "z": 60,
+        "dark": 0,
+        "door": 1,
+        "canCross": true
+      },
+      "position": {
+        "x": -6.956284999999991,
+        "y": 1.53,
+        "z": 12.389250000000175,
+        "yaw": 1.5707963267948966,
+        "pitch": -0.05
+      },
+      "view": {
+        "third": false,
+        "daylight": "sunset",
+        "passenger": [
+          -6.956284999999991,
+          12.389250000000175
+        ],
+        "camera": [
+          -6.956284999999991,
+          1.5299999999997296,
+          12.389250000000175
+        ]
+      }
+    },
+    {
+      "name": "06-alighted",
+      "ride": {
+        "phase": "platform",
+        "service": "express",
+        "station": null,
+        "z": 60,
+        "dark": 0,
+        "door": 1,
+        "canCross": true
+      },
+      "position": {
+        "x": -5.372594999999993,
+        "y": 1.49,
+        "z": 12.389250000000175,
+        "yaw": 1.5707963267948966,
+        "pitch": -0.05
+      },
+      "view": {
+        "third": false,
+        "daylight": "sunset",
+        "passenger": null,
+        "camera": [
+          -5.372594999999993,
+          1.495535375449574,
+          12.389250000000175
+        ]
+      }
+    },
+    {
+      "name": "07-reboarded",
+      "ride": {
+        "phase": "boarding",
+        "service": "express",
+        "station": null,
+        "z": 60,
+        "dark": 0,
+        "door": 1,
+        "canCross": true
+      },
+      "position": {
+        "x": -6.232594999999988,
+        "y": 1.5299972820988321,
+        "z": 12.389250000000175,
+        "yaw": 1.5707963267948966,
+        "pitch": -0.05
+      },
+      "view": {
+        "third": false,
+        "daylight": "sunset",
+        "passenger": [
+          -6.232594999999988,
+          12.389250000000175
+        ],
+        "camera": [
+          -6.232594999999988,
+          1.511137178252728,
+          12.389250000000175
+        ]
+      }
+    },
+    {
+      "name": "08-local-boarded",
+      "ride": {
+        "phase": "boarding",
+        "service": "local",
+        "station": null,
+        "z": 60,
+        "dark": 0,
+        "door": 1,
+        "canCross": true
+      },
+      "position": {
+        "x": -5.850154999999999,
+        "y": 1.53,
+        "z": 12.4,
+        "yaw": 1.5707963267948966,
+        "pitch": -0.05
+      },
+      "view": {
+        "third": false,
+        "daylight": "sunset",
+        "passenger": [
+          -5.850154999999999,
+          12.399999999999999
+        ],
+        "camera": [
+          -5.850154999999999,
+          1.5149187088626486,
+          12.4
+        ]
+      }
+    },
+    {
+      "name": "09-local-arrival",
+      "ride": {
+        "phase": "arrived",
+        "service": "local",
+        "station": "kasai",
+        "z": -2040,
+        "dark": 0,
+        "door": 1,
+        "canCross": true
+      },
+      "position": {
+        "x": -5.850154999999999,
+        "y": 1.53,
+        "z": -2087.6,
+        "yaw": 1.5707963267948966,
+        "pitch": -0.05
+      },
+      "view": {
+        "third": false,
+        "daylight": "sunset",
+        "passenger": [
+          -5.850154999999999,
+          12.400000000000091
+        ],
+        "camera": [
+          -5.850154999999999,
+          1.5299999999943048,
+          -2087.6
+        ]
+      }
+    },
+    {
+      "name": "10-kami-platform",
+      "ride": {
+        "phase": "kasaiPlatform",
+        "service": "local",
+        "station": "kasai",
+        "z": -2040,
+        "dark": 0,
+        "door": 1,
+        "canCross": true
+      },
+      "position": {
+        "x": -4.882869999999988,
+        "y": 1.490000976168308,
+        "z": -2087.6,
+        "yaw": 1.5707963267948966,
+        "pitch": -0.05
+      },
+      "view": {
+        "third": false,
+        "daylight": "sunset",
+        "passenger": null,
+        "camera": [
+          -4.882869999999988,
+          1.5083968870895097,
+          -2087.6
+        ]
+      }
+    },
+    {
+      "name": "11-tps",
+      "ride": {
+        "phase": "kasaiPlatform",
+        "service": "local",
+        "station": "kasai",
+        "z": -2040,
+        "dark": 0,
+        "door": 1,
+        "canCross": true
+      },
+      "position": {
+        "x": -4.882869999999988,
+        "y": 1.49,
+        "z": -2087.6,
+        "yaw": 1.5707963267948966,
+        "pitch": -0.05
+      },
+      "view": {
+        "third": true,
+        "daylight": "sunset",
+        "passenger": null,
+        "camera": [
+          -2.5828699999999873,
+          2.12,
+          -2087.6
+        ]
+      }
+    }
+  ],
+  "errors": [],
+  "requests": [],
+  "scope": "clock preview; real keyboard and WebGL; not elapsed-time or GPU/audio evaluation"
+}

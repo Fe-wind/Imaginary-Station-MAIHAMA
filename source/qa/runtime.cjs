@@ -68,6 +68,7 @@ tap('KeyV');run();const chase=app.viewState().camera[1];pressTouch('jump');run(5
 tap('KeyR');run();close(app.position().y,floor);tap('KeyV');
 tap('KeyV');run();assert.equal(app.viewState().third,true);tap('KeyV');run();assert.equal(app.viewState().third,false);
 ui('school');run();assert.equal(app.position().shot,'舞浜南高校の遠景');
+ui('sound');assert.equal(get('sound').attrs['aria-pressed'],'true');ui('sound');assert.equal(get('sound').attrs['aria-pressed'],'false');
 ui('rideView');app.setPaused(true);app.setTime(16);
 down('KeyW');run(18);up('KeyW');assert.equal(app.rideState().phase,'platform');assert.ok(app.position().x>=-5.27);
 app.setTime(16+26-3.8);assert.ok(app.rideState().door>.9999);assert.equal(app.rideState().canCross,false);
@@ -98,7 +99,7 @@ for(let t=5;t<250.25;t+=2){
  assert.ok(Math.abs(app.viewState().passenger[1]-local[1])<1e-8);assert.equal(app.position().yaw,yaw);
 }
 assert.deepEqual(samples.map(x=>x[1]),['approach','bridge','expressRun','kasaiPass','arakawa','dark','return']);
-app.previewRideElapsed(210);down('KeyD');run(5);up('KeyD');assert.ok(Math.abs(app.viewState().passenger[1]-local[1])>.4);
+app.previewRideElapsed(210);assert.equal(get('rideControls').hidden,true);down('KeyD');run(5);up('KeyD');assert.ok(Math.abs(app.viewState().passenger[1]-local[1])>.4);
 down('KeyA');run(5);up('KeyA');app.previewRideElapsed(246);app.setPaused(false);
 run(1,750);assert.equal(app.rideState().station,'maihama');assert.ok(app.rideState().door<.01);
 run(1,2200);assert.equal(app.rideState().canCross,false);run(1,300);assert.equal(app.rideState().canCross,true);

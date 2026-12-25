@@ -245,7 +245,6 @@ function rideUI(){
  $('pad').hidden=!active||clean;
  $('rideControls').hidden=!can&&!ride;
  $('rideKeys').hidden=true;
- $('muteRide').hidden=!active||clean;
  const express=ride?.service==='express';
  const atKasai=kasai||ride?.station==='kasai';
  const n=atKasai?N.kasai:N.maihama;
@@ -268,6 +267,8 @@ function rideUI(){
  const fast=ride&&ride.phase!=='boarding'&&!ride.station&&!paused&&rideSpeed>1;
  const status=fast?(label?label+' · ':'')+rideSpeed+'倍速':label;
  if(status!==rideText){rideText=status;$('rideStatus').textContent=status;}
+ // The tunnel's intentionally blank status must not leave a floating control.
+ if(ride&&!status) $('rideControls').hidden=true;
  
 }
 function standAtDoor(doorZ=RIDE_DOOR_Z){
@@ -330,13 +331,11 @@ function leaveRide(){
 }
 function toggleMute(){
  rideMuted=!rideMuted;
- $('muteRide').textContent=rideMuted?'音を出す':'消音';
- $('muteRide').setAttribute('aria-pressed',String(rideMuted));
  $('sound').textContent=rideMuted?'音を出す':'音を消す';
  $('sound').setAttribute('aria-pressed',String(rideMuted));
  if(!rideMuted)stationAudio.unlock();
 }
-$('muteRide').onclick=toggleMute;$('sound').onclick=toggleMute;
+$('sound').onclick=toggleMute;
 
 $('pause').onclick=togglePause;
 $('next').onclick=()=>{if(ride||kasai)return;time=nextTrain(shot?.track,shot?.lead);if(paused)togglePause();showPanel(false);canvas.focus({preventScroll:true});dirty=true;};
