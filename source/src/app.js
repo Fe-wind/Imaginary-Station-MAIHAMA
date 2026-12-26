@@ -473,8 +473,13 @@ const handled=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowL
 addEventListener('keydown',e=>{
  if(e.key==='Escape'){if(clean)quietView(false);showPanel(false);keys.clear();return;}
  if(e.code==='KeyB'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!$('panel').hidden&&$('studio').open&&!e.target?.matches?.('input:not([type=range]), textarea, select, [contenteditable=true]')){e.preventDefault();tuning.compare();return;}
+ // P closes the studio even after adjusting a non-text slider. Keep
+ // text entry and native select shortcuts intact, and return keyboard
+ // focus to the world so WASD immediately resumes walking.
+ if(e.code==='KeyP'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target?.matches?.('input:not([type=range]), textarea, select, [contenteditable=true]')){
+  e.preventDefault();const opening=$('panel').hidden;showPanel(opening);keys.clear();if(!opening)canvas.focus({preventScroll:true});return;
+ }
  if(e.target?.matches?.('input, textarea, select, [contenteditable=true]'))return;
- if(e.code==='KeyP'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();showPanel($('panel').hidden);keys.clear();return;}
  if(!active||!$('panel').hidden)return;
  if($('panel').hidden&&(e.code==='Space'||e.code==='ShiftLeft'||e.code==='ShiftRight')){
   if(e.ctrlKey||e.metaKey||e.altKey)return;

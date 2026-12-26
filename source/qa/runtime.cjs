@@ -27,6 +27,9 @@ const ui=id=>get(id).onclick(), k=(type,code,repeat=false)=>(keyboard[type]??[])
 const pressTouch=id=>{get(id).onpointerdown({button:0,preventDefault(){}});get(id).onclick({detail:1});};
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,a+' != '+b);
 tap('KeyP');assert.equal(get('panel').hidden,false);
+const pressPWithTarget=matches=>{for(const f of keyboard.keydown)f({code:'KeyP',key:'p',repeat:false,target:{matches},preventDefault(){}});};
+pressPWithTarget(selector=>selector.includes('input:not')?false:true);assert.equal(get('panel').hidden,true);
+tap('KeyP');pressPWithTarget(()=>true);assert.equal(get('panel').hidden,false);
 const findAll=(root,fn)=>[...(fn(root)?[root]:[]),...(root.children??[]).flatMap(c=>findAll(c,fn))];
 const studio=get('studioControls'), field=id=>findAll(studio,n=>n.dataset.tune===id)[0];
 const button=label=>findAll(studio,n=>n.textContent===label&&n.type==='button')[0];
@@ -122,7 +125,21 @@ assert.equal(app.rideState().canCross,false);run(1,2951);assert.equal(app.rideSt
 app.setPaused(true);assert.equal(get('stationName').textContent,'上舞浜');
 down('KeyS');run(16);up('KeyS');assert.equal(app.rideState().phase,'kasaiPlatform');assert.ok(app.position().z<-1900);
 down('KeyW');run(16);up('KeyW');assert.equal(app.rideState().phase,'arrived');assert.equal(app.rideState().station,'kasai');
-down('KeyS');run(16);up('KeyS');ui('kasaiReturn');assert.equal(app.rideState().phase,'platform');assert.ok(app.position().z>-20);assert.equal(get('stationName').textContent,'南舞浜');
+down('KeyS');run(16);up('KeyS');
+// Drive the actual input loop from a local train to the park and back.
+function axis(name,target){
+ const start=app.position()[name], increasing=start<target;
+ const key=name==='x'?(increasing?'KeyS':'KeyW'):(increasing?'KeyA':'KeyD');
+ down(key);try{for(let i=0;i<1800&&Math.abs(app.position()[name]-target)>.12;i++)run();}finally{up(key);}
+ assert.ok(Math.abs(app.position()[name]-target)<=.12,JSON.stringify({name,target,position:app.position()}));
+}
+slider('walk',2.15);
+axis('x',-3.25);axis('z',-2071.15);axis('x',-.48);axis('z',-2055.5);
+axis('z',-2040);axis('x',-10.25);axis('x',-28.5);assert.equal(app.rideState().phase,'park');
+axis('x',-42);axis('z',-2053);axis('x',-78);axis('z',-2040);axis('x',-92);
+axis('x',-78);axis('z',-2053);axis('x',-42);axis('z',-2040);axis('x',-28.3);axis('x',-10.25);axis('x',-.48);axis('z',-2055.5);axis('z',-2071.15);assert.equal(app.rideState().phase,'kasaiPlatform');
+console.log('PASS actual game input loop: local train, station stairs, ticket gates, plaza, fountain bypass, promenade and return (simulated renderer)');
+ui('kasaiReturn');assert.equal(app.rideState().phase,'platform');assert.ok(app.position().z>-20);assert.equal(get('stationName').textContent,'南舞浜');
 ui('frontDoor');app.setPaused(true);assert.equal(app.position().z,-17.2);
 down('KeyW');run(16);up('KeyW');assert.equal(app.rideState().phase,'boarding');
 for(const el of dayModes){el.onclick();run();assert.equal(app.viewState().daylight,el.dataset.day);}
