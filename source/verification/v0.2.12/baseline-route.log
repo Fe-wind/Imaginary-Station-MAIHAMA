@@ -1,0 +1,69 @@
+01-platform {"ride":{"phase":"kasaiPlatform","service":"local","station":"kasai","z":-2040,"dark":0,"door":1,"canCross":true},"position":{"x":-5.448750000000004,"y":1.49,"z":-2087.6,"yaw":1.5707963267948966,"pitch":-0.05},"view":{"third":false,"daylight":"sunset","passenger":null,"camera":[-5.448750000000004,1.489974864871626,-2087.6]},"guide":"3F ホーム  ·  ← 出口階段"}
+waypoint x -3.25 {
+  x: -2.782350000000102,
+  y: 1.49,
+  z: -2087.6,
+  yaw: 1.5707963267948966,
+  pitch: -0.05,
+  shot: undefined
+}
+waypoint z -2071.15 {
+  x: -2.782350000000102,
+  y: 1.49,
+  z: -2070.867200000048,
+  yaw: 1.5707963267948966,
+  pitch: -0.05,
+  shot: undefined
+}
+waypoint x -0.48 {
+  x: -0.14235000000009995,
+  y: 1.49,
+  z: -2070.867200000048,
+  yaw: 1.5707963267948966,
+  pitch: -0.05,
+  shot: undefined
+}
+02-stair-top {"ride":{"phase":"kasaiPlatform","service":"local","station":"kasai","z":-2040,"dark":0,"door":1,"canCross":true},"position":{"x":-0.14235000000009995,"y":1.49,"z":-2070.867200000048,"yaw":1.5707963267948966,"pitch":-0.05},"view":{"third":false,"daylight":"sunset","passenger":null,"camera":[-0.14235000000009995,1.4925122667224813,-2070.867200000048]},"guide":"3F ホーム  ·  ← 出口階段"}
+waypoint z -2055.5 {
+  x: -0.14235000000009995,
+  y: -4.33,
+  z: -2055.174400000088,
+  yaw: 1.5707963267948966,
+  pitch: -0.05,
+  shot: undefined
+}
+03-concourse {"ride":{"phase":"kasaiConcourse","service":"local","station":"kasai","z":-2040,"dark":0,"door":1,"canCross":false},"position":{"x":-0.14235000000009995,"y":-4.33,"z":-2055.174400000088,"yaw":1.5707963267948966,"pitch":-0.05},"view":{"third":false,"daylight":"sunset","passenger":null,"camera":[-0.14235000000009995,-4.324067059065535,-2055.174400000088]},"guide":"2F  ·  ← 改札口"}
+waypoint z -2040 {
+  x: -0.14235000000009995,
+  y: -4.33,
+  z: -2039.9216000000852,
+  yaw: 1.5707963267948966,
+  pitch: -0.05,
+  shot: undefined
+}
+waypoint x -10.25 {
+  x: -10.448750000000004,
+  y: -4.33,
+  z: -2039.9216000000852,
+  yaw: 1.5707963267948966,
+  pitch: -0.05,
+  shot: undefined
+}
+04-gates {"ride":{"phase":"kasaiConcourse","service":"local","station":"kasai","z":-2040,"dark":0,"door":1,"canCross":false},"position":{"x":-10.448750000000004,"y":-4.33,"z":-2039.9216000000852,"yaw":1.5707963267948966,"pitch":-0.05},"view":{"third":false,"daylight":"sunset","passenger":null,"camera":[-10.448750000000004,-4.329660591421265,-2039.9216000000852]},"guide":"2F  ·  ↑ 臨海公園口"}
+waypoint x -28.5 {
+  x: -28.475950000000346,
+  y: -10.15,
+  z: -2039.9216000000852,
+  yaw: 1.5707963267948966,
+  pitch: -0.05,
+  shot: undefined
+}
+05-park-exit {"ride":{"phase":"park","service":"local","station":"kasai","z":-2040,"dark":0,"door":1,"canCross":false},"position":{"x":-28.475950000000346,"y":-10.15,"z":-2039.9216000000852,"yaw":1.5707963267948966,"pitch":-0.05},"view":{"third":false,"daylight":"sunset","passenger":null,"camera":[-28.475950000000346,-10.158488441037749,-2039.9216000000852]},"guide":"駅前噴水広場  ·  駅への道"}
+waypoint x -42 {
+  x: -42.37034999999963,
+  y: -10.15,
+  z: -2039.9216000000852,
+  yaw: 1.5707963267948966,
+  pitch: -0.05,
+  shot: undefined
+}

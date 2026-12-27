@@ -1,0 +1,50 @@
+01-platform {"ride":{"phase":"kasaiPlatform","service":"local","station":"kasai","z":-2040,"dark":0,"door":1,"canCross":true},"position":{"x":-5.315880000000021,"y":1.49,"z":-2087.6,"yaw":1.5707963267948966,"pitch":-0.05},"view":{"third":false,"daylight":"sunset","passenger":null,"camera":[-5.315880000000021,1.4904440555802756,-2087.6]},"guide":"3F ホーム  ·  ← 出口階段"}
+waypoint x -3.25 {
+  x: -3.3358800000000164,
+  y: 1.49,
+  z: -2087.6,
+  yaw: 1.5707963267948966,
+  pitch: -0.05,
+  shot: undefined
+}
+waypoint z -2071.15 {
+  x: -3.3358800000000164,
+  y: 1.49,
+  z: -2070.945559999987,
+  yaw: 1.5707963267948966,
+  pitch: -0.05,
+  shot: undefined
+}
+waypoint x -0.48 {
+  x: -0.3588400000000549,
+  y: 1.49,
+  z: -2070.945559999987,
+  yaw: 1.5707963267948966,
+  pitch: -0.05,
+  shot: undefined
+}
+02-stair-top {"ride":{"phase":"kasaiPlatform","service":"local","station":"kasai","z":-2040,"dark":0,"door":1,"canCross":true},"position":{"x":-0.3588400000000549,"y":1.49,"z":-2070.945559999987,"yaw":1.5707963267948966,"pitch":-0.05},"view":{"third":false,"daylight":"sunset","passenger":null,"camera":[-0.3588400000000549,1.4857327469883828,-2070.945559999987]},"guide":"3F ホーム  ·  ← 出口階段"}
+waypoint z -2055.5 {
+  x: -0.3588400000000549,
+  y: -4.33,
+  z: -2055.2525200000277,
+  yaw: 1.5707963267948966,
+  pitch: -0.05,
+  shot: undefined
+}
+03-concourse {"ride":{"phase":"kasaiConcourse","service":"local","station":"kasai","z":-2040,"dark":0,"door":1,"canCross":false},"position":{"x":-0.3588400000000549,"y":-4.33,"z":-2055.2525200000277,"yaw":1.5707963267948966,"pitch":-0.05},"view":{"third":false,"daylight":"sunset","passenger":null,"camera":[-0.3588400000000549,-4.348412680619468,-2055.2525200000277]},"guide":"2F  ·  ← 改札口"}
+waypoint z -2040 {
+  x: -0.3588400000000549,
+  y: -4.33,
+  z: -2039.5594800000222,
+  yaw: 1.5707963267948966,
+  pitch: -0.05,
+  shot: undefined
+}
+page.waitForFunction: Timeout 180000ms exceeded.
+    at walk (/tmp/mai-1227/source/qa/park-browser.cjs:12:85)
+    at async axis (/tmp/mai-1227/source/qa/park-browser.cjs:16:2)
+    at async /tmp/mai-1227/source/qa/park-browser.cjs:27:24 {
+  log: [],
+  name: 'TimeoutError'
+}

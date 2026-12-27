@@ -136,6 +136,13 @@ function axis(name,target){
 slider('walk',2.15);
 axis('x',-3.25);axis('z',-2071.15);axis('x',-.48);axis('z',-2055.5);
 axis('z',-2040);axis('x',-10.25);axis('x',-28.5);assert.equal(app.rideState().phase,'park');
+// Slow-frame walking on the stationary park uses bounded substeps. Compare
+// one 216 ms frame against four 54 ms frames, and cap a very long stall.
+const parkStart=app.position();down('KeyW');run(1,216);up('KeyW');
+const slowDistance=parkStart.x-app.position().x;
+assert.ok(Math.abs(slowDistance-2.15*.216)<.0001,`slow park walk ${slowDistance}`);
+down('KeyS');run(4,54);up('KeyS');assert.ok(Math.abs(app.position().x-parkStart.x)<.0001);
+down('KeyW');run(1,1500);up('KeyW');assert.ok(Math.abs(parkStart.x-app.position().x-2.15*.25)<.0001);
 axis('x',-42);axis('z',-2053);axis('x',-78);axis('z',-2040);axis('x',-92);
 axis('x',-78);axis('z',-2053);axis('x',-42);axis('z',-2040);axis('x',-28.3);axis('x',-10.25);axis('x',-.48);axis('z',-2055.5);axis('z',-2071.15);assert.equal(app.rideState().phase,'kasaiPlatform');
 console.log('PASS actual game input loop: local train, station stairs, ticket gates, plaza, fountain bypass, promenade and return (simulated renderer)');

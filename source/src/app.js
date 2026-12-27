@@ -549,7 +549,19 @@ function render(dt,advance,elapsed=dt){
   const speed=Math.abs((a.distance??a.z)-(b.distance??b.z))*20;
   audio?.update(ride.phase,speed,rideMuted);
  }else if(kasai)trains.setRidePose(KASAI_Z,1,'local');
- const moved=active&&!shot?move(dt):false;
+ // When walking below the platform the surroundings are stationary. A slow
+ // frame must not turn a short walk into a crawl. Recover up to 250 ms in
+ // small collision-safe steps; keep the original 55 ms cap at moving train
+ // doors and on the platform, where a stale frame must never allow boarding.
+ let moved=false;
+ if(active&&!shot){
+  const span=kasai&&!ride&&support!==0?Math.min(elapsed,.25):dt;
+  const count=Math.max(1,Math.ceil(span/.055));
+  for(let i=0;i<count;i++){
+   moved=move(span/count)||moved;
+   if(ride||support===0)break;
+  }
+ }
  const sway=!reduced&&ride&&rideElapsed>DEPART&&!ride.station&&bob?Math.sin(time*8)*.006:0;
  updateFov();
  if(shot){cam.position.set(...shot.p);cam.lookAt(...shot.look);}

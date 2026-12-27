@@ -1,0 +1,97 @@
+{
+  "browser": "158.0.8127.0",
+  "checks": [
+    {
+      "name": "01-platform",
+      "ride": {
+        "phase": "kasaiPlatform",
+        "service": "local",
+        "station": "kasai",
+        "z": -2040,
+        "dark": 0,
+        "door": 1,
+        "canCross": true
+      },
+      "position": {
+        "x": -5.315880000000021,
+        "y": 1.49,
+        "z": -2087.6,
+        "yaw": 1.5707963267948966,
+        "pitch": -0.05
+      },
+      "view": {
+        "third": false,
+        "daylight": "sunset",
+        "passenger": null,
+        "camera": [
+          -5.315880000000021,
+          1.4904440555802756,
+          -2087.6
+        ]
+      },
+      "guide": "3F ホーム  ·  ← 出口階段"
+    },
+    {
+      "name": "02-stair-top",
+      "ride": {
+        "phase": "kasaiPlatform",
+        "service": "local",
+        "station": "kasai",
+        "z": -2040,
+        "dark": 0,
+        "door": 1,
+        "canCross": true
+      },
+      "position": {
+        "x": -0.3588400000000549,
+        "y": 1.49,
+        "z": -2070.945559999987,
+        "yaw": 1.5707963267948966,
+        "pitch": -0.05
+      },
+      "view": {
+        "third": false,
+        "daylight": "sunset",
+        "passenger": null,
+        "camera": [
+          -0.3588400000000549,
+          1.4857327469883828,
+          -2070.945559999987
+        ]
+      },
+      "guide": "3F ホーム  ·  ← 出口階段"
+    },
+    {
+      "name": "03-concourse",
+      "ride": {
+        "phase": "kasaiConcourse",
+        "service": "local",
+        "station": "kasai",
+        "z": -2040,
+        "dark": 0,
+        "door": 1,
+        "canCross": false
+      },
+      "position": {
+        "x": -0.3588400000000549,
+        "y": -4.33,
+        "z": -2055.2525200000277,
+        "yaw": 1.5707963267948966,
+        "pitch": -0.05
+      },
+      "view": {
+        "third": false,
+        "daylight": "sunset",
+        "passenger": null,
+        "camera": [
+          -0.3588400000000549,
+          -4.348412680619468,
+          -2055.2525200000277
+        ]
+      },
+      "guide": "2F  ·  ← 改札口"
+    }
+  ],
+  "errors": [],
+  "requests": []
+}
