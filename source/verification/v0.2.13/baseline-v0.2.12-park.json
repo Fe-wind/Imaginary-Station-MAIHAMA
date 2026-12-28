@@ -1,0 +1,278 @@
+{
+  "browser": "158.0.8127.0",
+  "checks": [
+    {
+      "name": "01-platform",
+      "ride": {
+        "phase": "kasaiPlatform",
+        "service": "local",
+        "station": "kasai",
+        "z": -2040,
+        "dark": 0,
+        "door": 1,
+        "canCross": true
+      },
+      "position": {
+        "x": -5.495405000000001,
+        "y": 1.49,
+        "z": -2087.6,
+        "yaw": 1.5707963267948966,
+        "pitch": -0.05
+      },
+      "view": {
+        "third": false,
+        "daylight": "sunset",
+        "passenger": null,
+        "camera": [
+          -5.495405000000001,
+          1.4901550315154428,
+          -2087.6
+        ]
+      },
+      "guide": "3F ホーム  ·  ← 出口階段"
+    },
+    {
+      "name": "02-stair-top",
+      "ride": {
+        "phase": "kasaiPlatform",
+        "service": "local",
+        "station": "kasai",
+        "z": -2040,
+        "dark": 0,
+        "door": 1,
+        "canCross": true
+      },
+      "position": {
+        "x": -0.5383650000000015,
+        "y": 1.49,
+        "z": -2071.187999999987,
+        "yaw": 1.5707963267948966,
+        "pitch": -0.05
+      },
+      "view": {
+        "third": false,
+        "daylight": "sunset",
+        "passenger": null,
+        "camera": [
+          -0.5383650000000015,
+          1.490584489307535,
+          -2071.187999999987
+        ]
+      },
+      "guide": "3F ホーム  ·  ← 出口階段"
+    },
+    {
+      "name": "03-concourse",
+      "ride": {
+        "phase": "kasaiConcourse",
+        "service": "local",
+        "station": "kasai",
+        "z": -2040,
+        "dark": 0,
+        "door": 1,
+        "canCross": false
+      },
+      "position": {
+        "x": -0.5383650000000015,
+        "y": -4.33,
+        "z": -2054.9814800000145,
+        "yaw": 1.5707963267948966,
+        "pitch": -0.05
+      },
+      "view": {
+        "third": false,
+        "daylight": "sunset",
+        "passenger": null,
+        "camera": [
+          -0.5383650000000015,
+          -4.317775345163261,
+          -2054.9814800000145
+        ]
+      },
+      "guide": "2F  ·  ← 改札口"
+    },
+    {
+      "name": "04-gates",
+      "ride": {
+        "phase": "kasaiConcourse",
+        "service": "local",
+        "station": "kasai",
+        "z": -2040,
+        "dark": 0,
+        "door": 1,
+        "canCross": false
+      },
+      "position": {
+        "x": -10.290964999999986,
+        "y": -4.33,
+        "z": -2039.9738299999783,
+        "yaw": 1.5707963267948966,
+        "pitch": -0.05
+      },
+      "view": {
+        "third": false,
+        "daylight": "sunset",
+        "passenger": null,
+        "camera": [
+          -10.290964999999986,
+          -4.348100268409806,
+          -2039.9738299999783
+        ]
+      },
+      "guide": "2F  ·  ↑ 臨海公園口"
+    },
+    {
+      "name": "05-park-exit",
+      "ride": {
+        "phase": "park",
+        "service": "local",
+        "station": "kasai",
+        "z": -2040,
+        "dark": 0,
+        "door": 1,
+        "canCross": false
+      },
+      "position": {
+        "x": -29.430524999999925,
+        "y": -10.15,
+        "z": -2039.9738299999783,
+        "yaw": 1.5707963267948966,
+        "pitch": -0.05
+      },
+      "view": {
+        "third": false,
+        "daylight": "sunset",
+        "passenger": null,
+        "camera": [
+          -29.430524999999925,
+          -10.141832750886433,
+          -2039.9738299999783
+        ]
+      },
+      "guide": "駅前噴水広場  ·  駅への道"
+    },
+    {
+      "name": "06-fountain",
+      "ride": {
+        "phase": "park",
+        "service": "local",
+        "station": "kasai",
+        "z": -2040,
+        "dark": 0,
+        "door": 1,
+        "canCross": false
+      },
+      "position": {
+        "x": -42.557044999999384,
+        "y": -10.15,
+        "z": -2053.393389999988,
+        "yaw": 1.5707963267948966,
+        "pitch": -0.05
+      },
+      "view": {
+        "third": false,
+        "daylight": "sunset",
+        "passenger": null,
+        "camera": [
+          -42.557044999999384,
+          -10.154837689543921,
+          -2053.393389999988
+        ]
+      },
+      "guide": "駅前噴水広場  ·  駅への道"
+    },
+    {
+      "name": "07-promenade",
+      "ride": {
+        "phase": "park",
+        "service": "local",
+        "station": "kasai",
+        "z": -2040,
+        "dark": 0,
+        "door": 1,
+        "canCross": false
+      },
+      "position": {
+        "x": -92.2031249999968,
+        "y": -10.15,
+        "z": -2039.1673099999864,
+        "yaw": 1.5707963267948966,
+        "pitch": -0.05
+      },
+      "view": {
+        "third": false,
+        "daylight": "sunset",
+        "passenger": null,
+        "camera": [
+          -92.2031249999968,
+          -10.141543280975231,
+          -2039.1673099999864
+        ]
+      },
+      "guide": "中央園路  ·  駅への道"
+    },
+    {
+      "name": "08-return-gates",
+      "ride": {
+        "phase": "kasaiConcourse",
+        "service": "local",
+        "station": "kasai",
+        "z": -2040,
+        "dark": 0,
+        "door": 1,
+        "canCross": false
+      },
+      "position": {
+        "x": -10.070964999999342,
+        "y": -4.33,
+        "z": -2040.0004499999582,
+        "yaw": 1.5707963267948966,
+        "pitch": -0.05
+      },
+      "view": {
+        "third": false,
+        "daylight": "sunset",
+        "passenger": null,
+        "camera": [
+          -10.070964999999342,
+          -4.347723215233822,
+          -2040.0004499999582
+        ]
+      },
+      "guide": "2F  ·  ↓ 改札口"
+    },
+    {
+      "name": "09-return-platform",
+      "ride": {
+        "phase": "kasaiPlatform",
+        "service": "local",
+        "station": "kasai",
+        "z": -2040,
+        "dark": 0,
+        "door": 1,
+        "canCross": true
+      },
+      "position": {
+        "x": -0.3179249999994858,
+        "y": 1.49,
+        "z": -2071.1814019999283,
+        "yaw": 1.5707963267948966,
+        "pitch": -0.05
+      },
+      "view": {
+        "third": false,
+        "daylight": "sunset",
+        "passenger": null,
+        "camera": [
+          -0.3179249999994858,
+          1.4781321458300027,
+          -2071.1814019999283
+        ]
+      },
+      "guide": "3F ホーム  ·  ↑ 2番線"
+    }
+  ],
+  "errors": [],
+  "requests": [],
+  "scope": "actual keyboard navigation; ride clock preview; lightweight/0.4 resolution/180m draw distance/shadows off/4.4m/s sprint; CPU WebGL; no coordinate writes"
+}

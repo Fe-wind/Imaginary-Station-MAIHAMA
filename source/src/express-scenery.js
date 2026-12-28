@@ -599,6 +599,7 @@ export function buildExpressScenery(T,scene){
     spoke(wheel(-17,-44,10*s),wheel(17,-44,10*s),.74,gray);
   }
   spoke(wheel(0,0,-7),wheel(0,0,7),3.47,0xbdc4c4,metal);
+  finish('公園の大観覧車・支持脚',2170,2310,null,465);
   for(let k=0;k<68;k++){
     for(const s of both){
       spoke(rim(k,55.5,1.91*s),rim(k+1,55.5,1.91*s),.51,white);
@@ -607,12 +608,46 @@ export function buildExpressScenery(T,scene){
     }
     const lamp=[0x50bbff,0x4ee8d8,0xffeb9a,0xff8299][Math.floor(k/4)%4];
     spoke(rim(k,54.2),rim(k+1,54.2),.58,lamp,lights);
+  }
+  const wheelRing=finish('公園の大観覧車・回転輪',2170,2310,null,465);
+  for(let k=0;k<68;k++){
+    const lamp=[0x50bbff,0x4ee8d8,0xffeb9a,0xff8299][Math.floor(k/4)%4];
     const [x,y,z]=rim(k,55.5);
     box(x,y-1,z,2.41,1.76,2.36,0x3f6376);box(x,y-1.925,z,2.52,.59,2.55,0xab5140);
     box(x,y+.03,z,2.57,.26,2.57,0xebc279);
     box(x+1.29,y-.89,z,.075,.89,1.41,lamp,lights);
   }
-  finish('公園の大観覧車',2170,2310,null,465);
+  const wheelCabins=finish('公園の大観覧車・ゴンドラ',2170,2310,null,465);
+  // Keep the cabins upright while the 111 m ring rotates about its axle.
+  // The source operator specifies approximately 17 min per revolution.
+  const wheelCenter=new T.Vector3(...wheel(0,0));
+  const wheelAxis=new T.Vector3(.959,0,-.284).normalize();
+  const wheelOffset=new T.Vector3();
+  const cabinBases=wheelCabins.children.map(mesh=>({
+    mesh,original:mesh.instanceMatrix.array.slice(),perCabin:mesh.count/68
+  }));
+  let lastWheelAngle=NaN;
+  function animateWheel(elapsed){
+    const angle=(elapsed%1020)*2*Math.PI/1020;
+    if(angle===lastWheelAngle)return;
+    lastWheelAngle=angle;
+    wheelRing.quaternion.setFromAxisAngle(wheelAxis,-angle);
+    wheelRing.position.copy(wheelCenter).sub(wheelOffset.copy(wheelCenter).applyQuaternion(wheelRing.quaternion));
+    for(const {mesh,original,perCabin} of cabinBases){
+      const a=mesh.instanceMatrix.array;
+      for(let k=0;k<68;k++){
+        const before=rim(k,55.5),after=rim(k+angle*34/Math.PI,55.5);
+        for(let j=0;j<perCabin;j++){
+          const i=(k*perCabin+j)*16;
+          a[i+12]=original[i+12]+after[0]-before[0];
+          a[i+13]=original[i+13]+after[1]-before[1];
+          a[i+14]=original[i+14]+after[2]-before[2];
+        }
+      }
+      mesh.instanceMatrix.needsUpdate=true;
+    }
+  }
+
 
   // Parallel Bayshore roadway: four lanes with moving lorries and cars.
   for(const [a,b] of [[1380,1850],[1850,2300],[2300,2700],[2700,A],[A,3393],[3393,B],[B,4140]]){
@@ -763,6 +798,7 @@ export function buildExpressScenery(T,scene){
     for(const {g,from,to,service:kind,range} of sections){
       g.visible=(!kind||kind===service)&&distance>from-range&&distance<to+range;
     }
+    if(wheelRing.visible)animateWheel(tuning?.elapsed??0);
     const t=((ride.distance??distance)-3453)/22.5;
     water.visible=distance>A-396&&distance<B+396;
     water.material.uniforms.elapsed.value=t*(tuning?.rate??1)+(tuning?.offset??0);

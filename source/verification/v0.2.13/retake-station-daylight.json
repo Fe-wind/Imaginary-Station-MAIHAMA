@@ -1,0 +1,98 @@
+{
+  "browser": "158.0.8127.0",
+  "checks": [
+    {
+      "name": "01-evening",
+      "ride": {
+        "phase": "kasaiPlatform",
+        "service": "local",
+        "station": "kasai",
+        "z": -2040,
+        "dark": 0,
+        "door": 1,
+        "canCross": true
+      },
+      "position": {
+        "x": -5.484869999999998,
+        "y": 1.49,
+        "z": -2087.6,
+        "yaw": 1.8299963267948964,
+        "pitch": 0.23350000000000004
+      },
+      "view": {
+        "third": false,
+        "daylight": "sunset",
+        "passenger": null,
+        "camera": [
+          -5.484869999999998,
+          1.4898432260532373,
+          -2087.6
+        ]
+      },
+      "clock": 0.5000000000000001
+    },
+    {
+      "name": "02-noon",
+      "ride": {
+        "phase": "kasaiPlatform",
+        "service": "local",
+        "station": "kasai",
+        "z": -2040,
+        "dark": 0,
+        "door": 1,
+        "canCross": true
+      },
+      "position": {
+        "x": -5.484869999999998,
+        "y": 1.49,
+        "z": -2087.6,
+        "yaw": 1.8299963267948964,
+        "pitch": 0.23350000000000004
+      },
+      "view": {
+        "third": false,
+        "daylight": "noon",
+        "passenger": null,
+        "camera": [
+          -5.484869999999998,
+          1.4899999999999987,
+          -2087.6
+        ]
+      },
+      "clock": 0.5000000000000001
+    },
+    {
+      "name": "03-night",
+      "ride": {
+        "phase": "kasaiPlatform",
+        "service": "local",
+        "station": "kasai",
+        "z": -2040,
+        "dark": 0,
+        "door": 1,
+        "canCross": true
+      },
+      "position": {
+        "x": -5.484869999999998,
+        "y": 1.49,
+        "z": -2087.6,
+        "yaw": 1.8299963267948964,
+        "pitch": 0.23350000000000004
+      },
+      "view": {
+        "third": false,
+        "daylight": "night",
+        "passenger": null,
+        "camera": [
+          -5.484869999999998,
+          1.49,
+          -2087.6
+        ]
+      },
+      "clock": 0.5000000000000001
+    }
+  ],
+  "errors": [],
+  "requests": [],
+  "scope": "actual standalone browser; ride time preview; day/night controls; visual checks, no FPS or audio claim"
+}
