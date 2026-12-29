@@ -149,3 +149,16 @@ update({x:-247,z:z0+214,daylight:'morning',elapsed:55,waterSpeed:3});
 assert.equal(quietOffset.distanceTo(ripple.offset),0);update({x:-750,z:z0-320,daylight:'night',elapsed:80});
 assert.equal(quietOffset.distanceTo(ripple.offset),0);assert.equal(visible('night').length,0);
 console.log('PASS separate wetland water, animated normal field, three ponds, night bird visibility');
+
+// Avenue trees have tapered segmented trunks, root collars and a separate
+// tunable bark material, with additional small crown clusters.
+const barkMeshes=[],crownMeshes=[];
+root.traverse(o=>{
+  if(o.isInstancedMesh&&o.material.name==='並木の樹皮')barkMeshes.push(o);
+  if(o.isInstancedMesh&&o.material.name==='常緑樹・芝生'&&o.geometry.type==='IcosahedronGeometry'&&o.geometry.parameters.detail===2)crownMeshes.push(o);
+});
+assert.ok(barkMeshes.length>=2&&crownMeshes.length>=2);
+assert.ok(barkMeshes.reduce((n,o)=>n+o.count,0)>600);
+assert.ok(crownMeshes.reduce((n,o)=>n+o.count,0)>900);
+assert.ok(crownMeshes.every(o=>o.geometry.attributes.normal.array.every(Number.isFinite)));
+console.log('PASS segmented trunks, separate bark material and varied high-detail canopy clusters');

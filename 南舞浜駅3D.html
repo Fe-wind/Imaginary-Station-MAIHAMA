@@ -51,8 +51,8 @@ THE SOFTWARE.
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#172127">
-<meta name="application-version" content="0.2.13">
-<title>南舞浜駅3D v0.2.13</title>
+<meta name="application-version" content="0.2.14">
+<title>南舞浜駅3D v0.2.14</title>
 <style>:root{color-scheme:dark;font-family:system-ui,sans-serif;color:#f6f2e5;background:#19232d;--panel:#152329ed;--line:#ffffff3b;--gold:#ffd180}*{box-sizing:border-box}body{margin:0;overflow:hidden;height:100dvh}button{color:inherit;font:600 .875rem system-ui;background:#293b42;border:1px solid var(--line);border-radius:.6rem;padding:.62rem .8rem;cursor:pointer;min-height:2.6rem}button:hover,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}button[aria-pressed=true]{color:#ffdb97;border-color:#d1a257}[hidden]{display:none!important}#world{display:block;width:100vw;height:100dvh;touch-action:none;outline:none}header{position:fixed;inset:max(12px,env(safe-area-inset-top)) 14px auto;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}header button{pointer-events:auto}.station{display:flex;align-items:center;gap:.7rem;background:var(--panel);padding:.5rem .75rem;border:1px solid var(--line);border-radius:.65rem}.station strong{font-size:1.35rem;letter-spacing:.19em}.station small{display:block;letter-spacing:.16em;color:#c2cbca;font-size:.65rem}.code{display:block;text-align:center;font-size:.77rem;line-height:1.03;color:#16161a;background:#fff0e1;border:3px solid #ca3153;padding:3px 4px}main,#load{position:fixed;inset:0;display:grid;align-items:end;justify-items:start;pointer-events:none;padding:clamp(1rem,6vw,5rem)}main section,#load{background:linear-gradient(24deg,#111e24f7,#152329c5);border:1px solid var(--line);border-radius:1rem;padding:1.35rem;max-width:31rem;pointer-events:auto}#load{inset:auto auto 12px 12px;display:block;z-index:4}h1{margin:.2rem 0;font-size:clamp(1.8rem,5vw,3.4rem);letter-spacing:.06em}p{line-height:1.55}#start{background:var(--gold);color:#182124}.kicker{font-size:.76rem;letter-spacing:.13em;color:#ffd38a;margin:.5rem 0}.keyhint{font-size:.78rem;color:#c8d3cf;margin:.7rem 0 0}aside,#nav,.viewmenu{background:var(--panel);border:1px solid var(--line);border-radius:.65rem;padding:.75rem;position:fixed}aside{right:14px;top:max(65px,calc(env(safe-area-inset-top) + 60px));width:min(20rem,calc(100vw - 28px));z-index:3}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.42rem}#nav{bottom:max(12px,env(safe-area-inset-bottom));right:14px;max-width:calc(100vw - 28px);font-size:.78rem;width:19rem}#nav small{color:#b9c7c4}.orient{display:flex;align-items:center;gap:7px}.bar{position:relative;flex:1;height:4px;background:#74949c;border-radius:8px}.bar i{position:absolute;top:50%;width:10px;height:10px;transform:translate(-50%,-50%);border-radius:50%;background:#ffd180}#board{display:grid;gap:.28rem;margin:.52rem 0 .16rem}#track1,#track2{display:block}#track1{color:#92ddf7}#track2{color:#ffc1cb}.viewmenu{top:82px;left:14px;font-size:.78rem;padding:.4rem .55rem}.viewmenu button{margin-right:.45rem}.pad{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:12px;display:none;grid-template-columns:repeat(3,2.7rem);gap:3px}.pad button{padding:.2rem;touch-action:none;background:#18272ce6}.pad button:first-child{grid-column:2}.pad button:nth-child(2){grid-column:1}@media(pointer:coarse){.pad{display:grid}#nav{width:min(19rem,calc(100vw - 165px))}}@media(max-width:540px){.station strong{font-size:1.15rem}main{padding:1rem}main section{padding:1rem}.viewmenu{top:76px}#nav{padding:.55rem}}
 .clean header,.clean #panel{display:none!important}
 aside{max-height:calc(100dvh - max(65px,calc(env(safe-area-inset-top) + 60px)) - 8px);overflow-y:auto}
@@ -132,7 +132,7 @@ body.riding #rideControls{bottom:4.3rem}
 <canvas id="world" tabindex="0" aria-label="南舞浜駅の三次元ホーム"></canvas>
 <div id="load" role="status">南舞浜のホームを準備中…</div>
 <header><div class="station"><b class="code">JE<br><span id="stationNumber">07</span></b><div><strong id="stationName">南舞浜</strong><small id="stationLatin">MINAMI-MAIHAMA</small></div></div><button id="open" aria-expanded="false" aria-controls="panel" aria-keyshortcuts="P">操作と設定 [P]</button></header>
-<main id="intro" hidden><section><p class="kicker">JR 京葉線 · 非公式の3D再現 · v0.2.13</p><h1>南舞浜駅を歩く。</h1><p>柱の間を抜けて、ホームの端まで。高架を行き交う列車を、目の高さで眺める。</p><button id="start">ホームを歩く</button><p class="keyhint">WASD：移動 · マウス：見回す · V：視点変更<br>Shift：ダッシュ切替 · Space：ジャンプ<br>スマホ：スワイプで見回し、左下で移動、右下でダッシュ切替・ジャンプ</p></section></main>
+<main id="intro" hidden><section><p class="kicker">JR 京葉線 · 非公式の3D再現 · v0.2.14</p><h1>南舞浜駅を歩く。</h1><p>柱の間を抜けて、ホームの端まで。高架を行き交う列車を、目の高さで眺める。</p><button id="start">ホームを歩く</button><p class="keyhint">WASD：移動 · マウス：見回す · V：視点変更<br>Shift：ダッシュ切替 · Space：ジャンプ<br>スマホ：スワイプで見回し、左下で移動、右下でダッシュ切替・ジャンプ</p></section></main>
 <div class="viewmenu" id="viewmenu" hidden><button id="walk" hidden>散策に戻る</button><span id="loc"></span></div>
 <aside id="panel" hidden aria-label="操作と設定">
 <details id="studio" class="tune-studio"><summary>画づくりスタジオ</summary>
@@ -154,7 +154,7 @@ body.riding #rideControls{bottom:4.3rem}
 <p class="kicker">景色の時間帯</p><div id="dayModes" class="grid"><button data-day="morning">朝</button><button data-day="noon">昼</button><button data-day="sunset" aria-pressed="true">夕方</button><button data-day="night">夜</button></div><p class="kicker">視点・表示</p><button id="perspective" aria-pressed="false">TPS（三人称）</button><div class="grid"><button id="quality" aria-pressed="false">軽量表示</button><button id="bob" aria-pressed="true">歩行の揺れ</button></div>
 <button id="clearTrainGlass" aria-pressed="true">窓：反射なし（高透過）</button>
 <button id="sound" aria-pressed="false">音を消す</button>
-<p class="keyhint">WASD／矢印：移動 · マウス：見回す<br>Shift：ダッシュ切替 · Space：ジャンプ<br>P：操作パネル · V：一人称／三人称 · Esc：マウス固定解除 · R：中央へ<br>寸法の一部と運行は再現用の近似です。 · v0.2.13</p>
+<p class="keyhint">WASD／矢印：移動 · マウス：見回す<br>Shift：ダッシュ切替 · Space：ジャンプ<br>P：操作パネル · V：一人称／三人称 · Esc：マウス固定解除 · R：中央へ<br>寸法の一部と運行は再現用の近似です。 · v0.2.14</p>
 </details></aside>
 
 <div id="rideControls" hidden><span id="parkBearing" aria-hidden="true" hidden>↑</span><span id="rideStatus" role="status"></span><small id="rideKeys" hidden></small></div>
@@ -85677,6 +85677,7 @@ function buildPark(T,scene){
   const disc=new T.CylinderGeometry(1,1,1,48),plane=new T.PlaneGeometry();
   const stone=new T.MeshLambertMaterial({name:'園路・花崗岩',emissive:0x0c0f12});
   const leaf=new T.MeshLambertMaterial({name:'常緑樹・芝生',emissive:0x060c0b});
+  const barkMaterial=new T.MeshLambertMaterial({name:'並木の樹皮',emissive:0x090603});
   const metal=new T.MeshStandardMaterial({name:'海風の当たる鋼材',metalness:.34,roughness:.47});
   const glass=new T.MeshStandardMaterial({name:'展望室の合わせガラス',transparent:true,opacity:.3,
     depthWrite:false,side:T.DoubleSide,roughness:.14,metalness:.25});
@@ -85932,17 +85933,28 @@ function buildPark(T,scene){
 
   // Low branching coastal pines and tall avenue trees. Distinct, asymmetric
   // crown clusters keep a recognisable silhouette even after instancing.
-  const crown=new T.IcosahedronGeometry(1,1);
+  const crown=new T.IcosahedronGeometry(1,2);
   const verts=crown.attributes.position;
   for(let i=0;i<verts.count;i++){
     const a=verts.getX(i),b=verts.getY(i),c=verts.getZ(i);
-    const r=1+.10*Math.cos(9*a+b)*Math.sin(10*c-a)+.052*Math.sin(14*b+c);
+    const r=1+.16*Math.cos(9*a+b)*Math.sin(10*c-a)+.075*Math.sin(14*b+c)+.045*Math.cos(19*a-9*c);
     verts.setXYZ(i,a*r,b*r,c*r);
   }
+  // Retain spherical smooth normals for the irregular crown: the silhouette carries the detail.
   function tree(d,u,h,avenue=false){
     const y=hill(d,u),w=h*(avenue?.024:.019),t=h*(avenue?.55:.53);
     const bark=choose([0x504539,0x625647,0x615c50]),tilt=(random()-.5)*.103*h;
-    line([d,y-.17,u],[d+tilt,y+t,u],w,bark,stone,pole);
+    // Local seeded detail cannot change the shared layout RNG, collisions,
+    // subsequent plant locations or existing bird animation seeds.
+    let grain=(Math.imul(Math.round(d*100),1597334677)^Math.imul(Math.round(u*100),3812015801))>>>0;
+    const rDetail=()=>{grain=(Math.imul(grain,1664525)+1013904223)>>>0;return grain/4294967296;};
+    const fork=[d+tilt*.34,y+t*.62,u+(avenue?(rDetail()-.5)*w:0)];
+    if(avenue){
+      line([d,y-.17,u],fork,w*1.19,bark,barkMaterial,pole);
+      line(fork,[d+tilt,y+t,u],w*.76,bark,barkMaterial,pole);
+      // Root collar, not a separate collision obstacle.
+      box(d,y+.11,u,w*1.5,.31,w*1.45,bark,barkMaterial,pole,rDetail()*TAU);
+    }else line([d,y-.17,u],[d+tilt,y+t,u],w,bark,stone,pole);
     obstacle(d,u,w*2.4,w*2.4,true);shade(d,u,h*.57,h*.51,.5);shade(d,u,h*.095,h*.09,.65);
     // Feathered canopy occlusion rather than hundreds of shadow casters.
     if(avenue){
@@ -85959,10 +85971,26 @@ function buildPark(T,scene){
       const a=TAU*i/n+tilt*13,b=i/n,r=h*(.16+random()*.135)*(1-.8*b);
       const dx=tilt+r*Math.cos(a),du=r*Math.sin(a);
       const h1=y+h*(.51+b*.34);
-      if(avenue||i%2===0)line([d+tilt*.65,y+t*.66,u],[d+dx,h1,u+du],w*.49,bark,stone,pole);
+      if(avenue){
+        const mid=[d+dx*.57,y+t*.76,u+du*.57];
+        line(fork,mid,w*.48,bark,barkMaterial,pole);
+        line(mid,[d+dx,h1,u+du],w*.29,bark,barkMaterial,pole);
+      }else if(i%2===0)line([d+tilt*.65,y+t*.66,u],[d+dx,h1,u+du],w*.49,bark,stone,pole);
       const l=h*(.201+random()*.086);
       tint.set(c).multiplyScalar(.75+b*.42+random()*.28);
-      box(d+dx,h1,u+du,l,l*(avenue?.91:.71),l*(.8+random()*.51),tint,leaf,avenue?crown:ico,a);
+      const depth=l*(.8+random()*.51);
+      box(d+dx,h1,u+du,l,l*(avenue?.82:.71),depth,tint,leaf,avenue?crown:ico,a);
+      if(avenue){
+        // Irregular overlapping subcrowns break the repeated ball silhouette.
+        // Their lower perimeter stays above the pedestrian's head.
+        for(let j=0;j<3;j++){
+          const phi=a+j*2.4+rDetail()*.83, sz=l*(.37+rDetail()*.23),
+                rx=Math.cos(phi)*l*.63,rz=Math.sin(phi)*depth*.63,
+                cy=h1+l*(.08+rDetail()*.26);
+          tint.set(c).multiplyScalar(.76+b*.34+rDetail()*.40);
+          box(d+dx+rx,cy,u+du+rz,sz,sz*(.59+rDetail()*.23),sz*(.73+rDetail()*.28),tint,leaf,crown,phi);
+        }
+      }
     }
   }
   function flowerBed(d,u,w,l,hue){
@@ -86568,7 +86596,13 @@ function buildPark(T,scene){
     vec3 lawn = vec3(1.+.33*grains.r+.41*grass.r+.18*grass.b)+vec3(.11,.02,-.05)*grass.g;
     diffuseColor.rgb *= mix(lawn,stoneFinish,paving);
   `);
-  detail(leaf,'park-crown-2',`
+  detail(barkMaterial,'park-bark-1',`
+    vec2 trunk = vec2(atan(localPark.z,localPark.x)*3.0,localPark.y);
+    vec4 grain = texture2D(parkField,trunk*vec2(.66,.20))-.5;
+    float furrow = .5+.5*sin(trunk.x*15. + grain.g*3.4);
+    diffuseColor.rgb *= vec3(.79+.28*furrow+.36*grain.r+.17*grain.b);
+  `);
+  detail(leaf,'park-crown-3',`
     vec2 uPlant = vec2(localPark.x+localPark.y*.81,localPark.z-localPark.y*.76);
     vec4 twig = texture2D(parkField,uPlant*.42)-.5;
     vec4 leaves = texture2D(parkField,uPlant*.91)-.5;

@@ -1,0 +1,5 @@
+{
+  "browser": "158.0.8127.0",
+  "scope": "matched geometry/material only; separate scene/camera/lighting, not actual gameplay",
+  "errors": []
+}

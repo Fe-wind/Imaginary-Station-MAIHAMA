@@ -81,6 +81,7 @@ export function buildPark(T,scene){
   const disc=new T.CylinderGeometry(1,1,1,48),plane=new T.PlaneGeometry();
   const stone=new T.MeshLambertMaterial({name:'園路・花崗岩',emissive:0x0c0f12});
   const leaf=new T.MeshLambertMaterial({name:'常緑樹・芝生',emissive:0x060c0b});
+  const barkMaterial=new T.MeshLambertMaterial({name:'並木の樹皮',emissive:0x090603});
   const metal=new T.MeshStandardMaterial({name:'海風の当たる鋼材',metalness:.34,roughness:.47});
   const glass=new T.MeshStandardMaterial({name:'展望室の合わせガラス',transparent:true,opacity:.3,
     depthWrite:false,side:T.DoubleSide,roughness:.14,metalness:.25});
@@ -336,17 +337,28 @@ export function buildPark(T,scene){
 
   // Low branching coastal pines and tall avenue trees. Distinct, asymmetric
   // crown clusters keep a recognisable silhouette even after instancing.
-  const crown=new T.IcosahedronGeometry(1,1);
+  const crown=new T.IcosahedronGeometry(1,2);
   const verts=crown.attributes.position;
   for(let i=0;i<verts.count;i++){
     const a=verts.getX(i),b=verts.getY(i),c=verts.getZ(i);
-    const r=1+.10*Math.cos(9*a+b)*Math.sin(10*c-a)+.052*Math.sin(14*b+c);
+    const r=1+.16*Math.cos(9*a+b)*Math.sin(10*c-a)+.075*Math.sin(14*b+c)+.045*Math.cos(19*a-9*c);
     verts.setXYZ(i,a*r,b*r,c*r);
   }
+  // Retain spherical smooth normals for the irregular crown: the silhouette carries the detail.
   function tree(d,u,h,avenue=false){
     const y=hill(d,u),w=h*(avenue?.024:.019),t=h*(avenue?.55:.53);
     const bark=choose([0x504539,0x625647,0x615c50]),tilt=(random()-.5)*.103*h;
-    line([d,y-.17,u],[d+tilt,y+t,u],w,bark,stone,pole);
+    // Local seeded detail cannot change the shared layout RNG, collisions,
+    // subsequent plant locations or existing bird animation seeds.
+    let grain=(Math.imul(Math.round(d*100),1597334677)^Math.imul(Math.round(u*100),3812015801))>>>0;
+    const rDetail=()=>{grain=(Math.imul(grain,1664525)+1013904223)>>>0;return grain/4294967296;};
+    const fork=[d+tilt*.34,y+t*.62,u+(avenue?(rDetail()-.5)*w:0)];
+    if(avenue){
+      line([d,y-.17,u],fork,w*1.19,bark,barkMaterial,pole);
+      line(fork,[d+tilt,y+t,u],w*.76,bark,barkMaterial,pole);
+      // Root collar, not a separate collision obstacle.
+      box(d,y+.11,u,w*1.5,.31,w*1.45,bark,barkMaterial,pole,rDetail()*TAU);
+    }else line([d,y-.17,u],[d+tilt,y+t,u],w,bark,stone,pole);
     obstacle(d,u,w*2.4,w*2.4,true);shade(d,u,h*.57,h*.51,.5);shade(d,u,h*.095,h*.09,.65);
     // Feathered canopy occlusion rather than hundreds of shadow casters.
     if(avenue){
@@ -363,10 +375,26 @@ export function buildPark(T,scene){
       const a=TAU*i/n+tilt*13,b=i/n,r=h*(.16+random()*.135)*(1-.8*b);
       const dx=tilt+r*Math.cos(a),du=r*Math.sin(a);
       const h1=y+h*(.51+b*.34);
-      if(avenue||i%2===0)line([d+tilt*.65,y+t*.66,u],[d+dx,h1,u+du],w*.49,bark,stone,pole);
+      if(avenue){
+        const mid=[d+dx*.57,y+t*.76,u+du*.57];
+        line(fork,mid,w*.48,bark,barkMaterial,pole);
+        line(mid,[d+dx,h1,u+du],w*.29,bark,barkMaterial,pole);
+      }else if(i%2===0)line([d+tilt*.65,y+t*.66,u],[d+dx,h1,u+du],w*.49,bark,stone,pole);
       const l=h*(.201+random()*.086);
       tint.set(c).multiplyScalar(.75+b*.42+random()*.28);
-      box(d+dx,h1,u+du,l,l*(avenue?.91:.71),l*(.8+random()*.51),tint,leaf,avenue?crown:ico,a);
+      const depth=l*(.8+random()*.51);
+      box(d+dx,h1,u+du,l,l*(avenue?.82:.71),depth,tint,leaf,avenue?crown:ico,a);
+      if(avenue){
+        // Irregular overlapping subcrowns break the repeated ball silhouette.
+        // Their lower perimeter stays above the pedestrian's head.
+        for(let j=0;j<3;j++){
+          const phi=a+j*2.4+rDetail()*.83, sz=l*(.37+rDetail()*.23),
+                rx=Math.cos(phi)*l*.63,rz=Math.sin(phi)*depth*.63,
+                cy=h1+l*(.08+rDetail()*.26);
+          tint.set(c).multiplyScalar(.76+b*.34+rDetail()*.40);
+          box(d+dx+rx,cy,u+du+rz,sz,sz*(.59+rDetail()*.23),sz*(.73+rDetail()*.28),tint,leaf,crown,phi);
+        }
+      }
     }
   }
   function flowerBed(d,u,w,l,hue){
@@ -972,7 +1000,13 @@ export function buildPark(T,scene){
     vec3 lawn = vec3(1.+.33*grains.r+.41*grass.r+.18*grass.b)+vec3(.11,.02,-.05)*grass.g;
     diffuseColor.rgb *= mix(lawn,stoneFinish,paving);
   `);
-  detail(leaf,'park-crown-2',`
+  detail(barkMaterial,'park-bark-1',`
+    vec2 trunk = vec2(atan(localPark.z,localPark.x)*3.0,localPark.y);
+    vec4 grain = texture2D(parkField,trunk*vec2(.66,.20))-.5;
+    float furrow = .5+.5*sin(trunk.x*15. + grain.g*3.4);
+    diffuseColor.rgb *= vec3(.79+.28*furrow+.36*grain.r+.17*grain.b);
+  `);
+  detail(leaf,'park-crown-3',`
     vec2 uPlant = vec2(localPark.x+localPark.y*.81,localPark.z-localPark.y*.76);
     vec4 twig = texture2D(parkField,uPlant*.42)-.5;
     vec4 leaves = texture2D(parkField,uPlant*.91)-.5;

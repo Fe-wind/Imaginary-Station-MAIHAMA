@@ -1,0 +1,187 @@
+{
+  "browser": "158.0.8127.0",
+  "checks": [
+    {
+      "name": "01-platform",
+      "ride": {
+        "phase": "kasaiPlatform",
+        "service": "local",
+        "station": "kasai",
+        "z": -2040,
+        "dark": 0,
+        "door": 1,
+        "canCross": true
+      },
+      "position": {
+        "x": -5.494975000000009,
+        "y": 1.49,
+        "z": -2087.6,
+        "yaw": 1.5707963267948966,
+        "pitch": -0.05
+      },
+      "view": {
+        "third": false,
+        "daylight": "sunset",
+        "passenger": null,
+        "camera": [
+          -5.494975000000009,
+          1.4903731090895032,
+          -2087.6
+        ]
+      },
+      "guide": "3F ホーム  ·  ← 出口階段"
+    },
+    {
+      "name": "02-stair-top",
+      "ride": {
+        "phase": "kasaiPlatform",
+        "service": "local",
+        "station": "kasai",
+        "z": -2040,
+        "dark": 0,
+        "door": 1,
+        "canCross": true
+      },
+      "position": {
+        "x": -0.33993500000007293,
+        "y": 1.49,
+        "z": -2071.187999999987,
+        "yaw": 1.5707963267948966,
+        "pitch": -0.05
+      },
+      "view": {
+        "third": false,
+        "daylight": "sunset",
+        "passenger": null,
+        "camera": [
+          -0.33993500000007293,
+          1.4912658461476365,
+          -2071.187999999987
+        ]
+      },
+      "guide": "3F ホーム  ·  ← 出口階段"
+    },
+    {
+      "name": "03-concourse",
+      "ride": {
+        "phase": "kasaiConcourse",
+        "service": "local",
+        "station": "kasai",
+        "z": -2040,
+        "dark": 0,
+        "door": 1,
+        "canCross": false
+      },
+      "position": {
+        "x": -0.33993500000007293,
+        "y": -4.33,
+        "z": -2055.1284400000272,
+        "yaw": 1.5707963267948966,
+        "pitch": -0.05
+      },
+      "view": {
+        "third": false,
+        "daylight": "sunset",
+        "passenger": null,
+        "camera": [
+          -0.33993500000007293,
+          -4.33794510449277,
+          -2055.1284400000272
+        ]
+      },
+      "guide": "2F  ·  ← 改札口"
+    },
+    {
+      "name": "04-gates",
+      "ride": {
+        "phase": "kasaiConcourse",
+        "service": "local",
+        "station": "kasai",
+        "z": -2040,
+        "dark": 0,
+        "door": 1,
+        "canCross": false
+      },
+      "position": {
+        "x": -10.533415000000119,
+        "y": -4.33,
+        "z": -2040.0699399999744,
+        "yaw": 1.5707963267948966,
+        "pitch": -0.05
+      },
+      "view": {
+        "third": false,
+        "daylight": "sunset",
+        "passenger": null,
+        "camera": [
+          -10.533415000000119,
+          -4.320434562462738,
+          -2040.0699399999744
+        ]
+      },
+      "guide": "2F  ·  ↑ 臨海公園口"
+    },
+    {
+      "name": "05-park-exit",
+      "ride": {
+        "phase": "park",
+        "service": "local",
+        "station": "kasai",
+        "z": -2040,
+        "dark": 0,
+        "door": 1,
+        "canCross": false
+      },
+      "position": {
+        "x": -29.159935000000242,
+        "y": -10.15,
+        "z": -2040.0699399999744,
+        "yaw": 1.5707963267948966,
+        "pitch": -0.05
+      },
+      "view": {
+        "third": false,
+        "daylight": "sunset",
+        "passenger": null,
+        "camera": [
+          -29.159935000000242,
+          -10.163982165472406,
+          -2040.0699399999744
+        ]
+      },
+      "guide": "駅前噴水広場  ·  駅への道"
+    },
+    {
+      "name": "06-fountain",
+      "ride": {
+        "phase": "park",
+        "service": "local",
+        "station": "kasai",
+        "z": -2040,
+        "dark": 0,
+        "door": 1,
+        "canCross": false
+      },
+      "position": {
+        "x": -42.212974999999616,
+        "y": -10.15,
+        "z": -2054.0038599999757,
+        "yaw": 1.5707963267948966,
+        "pitch": -0.05
+      },
+      "view": {
+        "third": false,
+        "daylight": "sunset",
+        "passenger": null,
+        "camera": [
+          -42.212974999999616,
+          -10.130000708451012,
+          -2054.0038599999757
+        ]
+      },
+      "guide": "駅前噴水広場  ·  駅への道"
+    }
+  ],
+  "errors": [],
+  "requests": []
+}
